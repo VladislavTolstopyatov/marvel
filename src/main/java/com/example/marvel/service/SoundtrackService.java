@@ -33,6 +33,10 @@ public class SoundtrackService {
         return soundtracks.findByMovieIdOrderByTitleAsc(movieId).stream().map(mapper::toResponse).toList();
     }
 
+    public List<SoundtrackResponse> findAll() {
+        return soundtracks.findAllByOrderByMovieIdAscTitleAsc().stream().map(mapper::toResponse).toList();
+    }
+
     public SoundtrackResponse findById(Long id) {
         return mapper.toResponse(require(id));
     }

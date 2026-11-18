@@ -25,6 +25,12 @@ public class SoundtrackHandler {
 
     private final SoundtrackService soundtracks;
 
+    @Operation(summary = "Все саундтреки, сгруппированные по фильмам")
+    @GetMapping("/api/soundtracks")
+    public List<SoundtrackResponse> findAll() {
+        return soundtracks.findAll();
+    }
+
     @Operation(summary = "Саундтреки фильма")
     @GetMapping("/api/movies/{movieId}/soundtracks")
     public List<SoundtrackResponse> findByMovie(@PathVariable Long movieId) {

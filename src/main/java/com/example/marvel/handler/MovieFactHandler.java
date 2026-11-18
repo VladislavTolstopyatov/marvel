@@ -25,6 +25,12 @@ public class MovieFactHandler {
 
     private final MovieFactService facts;
 
+    @Operation(summary = "Все факты, сгруппированные по фильмам")
+    @GetMapping("/api/movie-facts")
+    public List<MovieFactResponse> findAll() {
+        return facts.findAll();
+    }
+
     @Operation(summary = "Факты фильма по порядку")
     @GetMapping("/api/movies/{movieId}/facts")
     public List<MovieFactResponse> findByMovie(@PathVariable Long movieId) {

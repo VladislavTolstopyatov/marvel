@@ -10,7 +10,9 @@ import com.example.marvel.repository.MediaObjectRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.InputStream;
 import java.util.List;
 
 @Service
@@ -20,6 +22,7 @@ public class MediaObjectService {
 
     private final MediaObjectRepository mediaObjects;
     private final MediaObjectMapper mapper;
+    private final MediaStorageService storage;
 
     public List<MediaObjectResponse> findAll() {
         return mediaObjects.findAll().stream().map(mapper::toResponse).toList();
@@ -35,6 +38,22 @@ public class MediaObjectService {
                 "Media",
                 bucket + "/" + objectKey
         ));
+    }
+
+    /** Загружает файл в MinIO и сохраняет метаданные. */
+    @Transactional
+    public MediaObjectResponse upload(MultipartFile file) {
+        MediaObject media = storage.upload(file);
+        return mapper.toResponse(mediaObjects.save(media));
+    }
+
+    /** Открывает поток байтов файла из MinIO. */
+    public LoadedFile load(Long id) {
+        MediaObject media = require(id);
+        return new LoadedFile(media, storage.openStream(media));
+    }
+
+    public record LoadedFile(MediaObject meta, InputStream content) {
     }
 
     @Transactional
@@ -57,9 +76,12 @@ public class MediaObjectService {
         return mapper.toResponse(mediaObjects.save(media));
     }
 
+    /** Удаляет и объект из MinIO, и запись метаданных. */
     @Transactional
     public void delete(Long id) {
-        mediaObjects.delete(require(id));
+        MediaObject media = require(id);
+        storage.delete(media);
+        mediaObjects.delete(media);
     }
 
     private MediaObject require(Long id) {

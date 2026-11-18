@@ -8,4 +8,6 @@ import java.util.List;
 public interface MovieFactRepository extends JpaRepository<MovieFact, Long> {
 
     List<MovieFact> findByMovieIdOrderBySortOrderAsc(Long movieId);
+
+    List<MovieFact> findAllByOrderByMovieIdAscSortOrderAsc();
 }

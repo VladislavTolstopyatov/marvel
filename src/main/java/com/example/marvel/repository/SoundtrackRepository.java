@@ -8,4 +8,6 @@ import java.util.List;
 public interface SoundtrackRepository extends JpaRepository<Soundtrack, Long> {
 
     List<Soundtrack> findByMovieIdOrderByTitleAsc(Long movieId);
+
+    List<Soundtrack> findAllByOrderByMovieIdAscTitleAsc();
 }

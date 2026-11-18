@@ -25,11 +25,14 @@ class MediaObjectServiceTest {
     @Mock
     private MediaObjectRepository mediaObjects;
 
+    @Mock
+    private MediaStorageService storage;
+
     private MediaObjectService service;
 
     @BeforeEach
     void setUp() {
-        service = new MediaObjectService(mediaObjects, new MediaObjectMapper());
+        service = new MediaObjectService(mediaObjects, new MediaObjectMapper(), storage);
     }
 
     @Test

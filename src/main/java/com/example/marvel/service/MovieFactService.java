@@ -27,6 +27,10 @@ public class MovieFactService {
         return facts.findByMovieIdOrderBySortOrderAsc(movieId).stream().map(mapper::toResponse).toList();
     }
 
+    public List<MovieFactResponse> findAll() {
+        return facts.findAllByOrderByMovieIdAscSortOrderAsc().stream().map(mapper::toResponse).toList();
+    }
+
     public MovieFactResponse findById(Long id) {
         return mapper.toResponse(require(id));
     }
