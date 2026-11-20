@@ -1,0 +1,9 @@
+# контекст сборки бекенда — исключаем всё лишнее
+frontend
+target
+.git
+.idea
+scripts
+node_modules
+*.md
+db_schema.png
