@@ -22,7 +22,7 @@ class SoundtrackRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void listsSoundtracksOfMovieByTitle() {
-        Movie movie = movies.save(CatalogFixtures.movie("iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
+        Movie movie = movies.save(CatalogFixtures.movie("t-iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
         soundtracks.save(album(movie, "Songs"));
         soundtracks.save(album(movie, "Score"));
 
@@ -33,7 +33,7 @@ class SoundtrackRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void adminCanDeleteSoundtrack() {
-        Movie movie = movies.save(CatalogFixtures.movie("iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
+        Movie movie = movies.save(CatalogFixtures.movie("t-iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
         Soundtrack score = soundtracks.save(album(movie, "Score"));
 
         soundtracks.deleteById(score.getId());

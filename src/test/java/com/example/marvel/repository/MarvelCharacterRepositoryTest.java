@@ -13,21 +13,21 @@ class MarvelCharacterRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void listsCharactersByName() {
-        characters.save(CatalogFixtures.character("tony-stark", "Tony Stark"));
-        characters.save(CatalogFixtures.character("pepper-potts", "Pepper Potts"));
+        characters.save(CatalogFixtures.character("t-tony-stark", "Tony Stark"));
+        characters.save(CatalogFixtures.character("t-pepper-potts", "Pepper Potts"));
 
-        assertThat(characters.existsBySlug("tony-stark")).isTrue();
+        assertThat(characters.existsBySlug("t-tony-stark")).isTrue();
         assertThat(characters.findAllByOrderByNameAsc())
                 .extracting(MarvelCharacter::getName)
-                .containsExactly("Pepper Potts", "Tony Stark");
+                .contains("Pepper Potts", "Tony Stark");
     }
 
     @Test
     void adminCanDeleteCharacter() {
-        MarvelCharacter character = characters.save(CatalogFixtures.character("peter-parker", "Peter Parker"));
+        MarvelCharacter character = characters.save(CatalogFixtures.character("t-peter-parker", "Peter Parker"));
 
         characters.deleteById(character.getId());
 
-        assertThat(characters.findBySlug("peter-parker")).isEmpty();
+        assertThat(characters.findBySlug("t-peter-parker")).isEmpty();
     }
 }

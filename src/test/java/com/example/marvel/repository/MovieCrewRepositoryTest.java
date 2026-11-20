@@ -26,8 +26,8 @@ class MovieCrewRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void findsCreditsByMovieAndPerson() {
-        Movie movie = movies.save(CatalogFixtures.movie("iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
-        Person director = people.save(CatalogFixtures.person("jon-favreau", "Jon Favreau"));
+        Movie movie = movies.save(CatalogFixtures.movie("t-iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
+        Person director = people.save(CatalogFixtures.person("t-jon-favreau", "Jon Favreau"));
         MovieCrew credit = new MovieCrew();
         credit.setMovie(movie);
         credit.setPerson(director);
@@ -41,8 +41,8 @@ class MovieCrewRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void adminCanDeleteCredit() {
-        Movie movie = movies.save(CatalogFixtures.movie("iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
-        Person director = people.save(CatalogFixtures.person("jon-favreau", "Jon Favreau"));
+        Movie movie = movies.save(CatalogFixtures.movie("t-iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
+        Person director = people.save(CatalogFixtures.person("t-jon-favreau", "Jon Favreau"));
         MovieCrew credit = new MovieCrew();
         credit.setMovie(movie);
         credit.setPerson(director);

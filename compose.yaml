@@ -1,3 +1,12 @@
+# ============================================================================
+# Marvel Catalog — весь сайт одной командой:
+#   docker compose up -d --build
+#
+# Сайт:        http://localhost:5173  (nginx: статика + прокси /api -> backend)
+# Swagger:     http://localhost:8080/swagger-ui/index.html
+# MinIO UI:    http://localhost:9001  (minioadmin / minioadmin)
+# Админка:     admin / admin (сеётся миграцией V6 + AdminSeeder)
+# ============================================================================
 services:
   db:
     image: postgres:16
@@ -46,6 +55,39 @@ services:
       mc mb --ignore-existing local/marvel-photos &&
       echo 'Bucket marvel-photos ready'
       "
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      # внутри сети compose БД и MinIO доступны по именам сервисов
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/marvel
+      - MINIO_URL=http://minio:9000
+      - SPRING_DOCKER_COMPOSE_ENABLED=false
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/movies"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   marvel_pg_data:

@@ -14,6 +14,7 @@ import com.example.marvel.repository.MediaObjectRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -26,6 +27,7 @@ public class CharacterImageService {
     private final MarvelCharacterRepository characters;
     private final MediaObjectRepository mediaObjects;
     private final CharacterImageMapper mapper;
+    private final MediaStorageService storage;
 
     public List<CharacterImageResponse> findByCharacter(Long characterId) {
         return images.findByCharacterIdOrderBySortOrderAsc(characterId).stream().map(mapper::toResponse).toList();
@@ -44,18 +46,32 @@ public class CharacterImageService {
     }
 
     @Transactional
-    public CharacterImageResponse create(CharacterImageRequest request) {
-        return mapper.toResponse(images.save(apply(request, new CharacterImage())));
+    public CharacterImageResponse create(CharacterImageRequest request, MultipartFile file) {
+        CharacterImage image = new CharacterImage();
+        apply(request, image);
+        if (file != null && !file.isEmpty()) {
+            image.setMediaObject(mediaObjects.save(storage.upload(file)));
+        }
+        return mapper.toResponse(images.save(image));
     }
 
     @Transactional
-    public CharacterImageResponse update(Long id, CharacterImageRequest request) {
-        return mapper.toResponse(images.save(apply(request, require(id))));
+    public CharacterImageResponse update(Long id, CharacterImageRequest request, MultipartFile file) {
+        CharacterImage image = require(id);
+        apply(request, image);
+        if (file != null && !file.isEmpty()) {
+            deleteMedia(image.getMediaObject());
+            image.setMediaObject(mediaObjects.save(storage.upload(file)));
+        }
+        return mapper.toResponse(images.save(image));
     }
 
     @Transactional
     public void delete(Long id) {
-        images.delete(require(id));
+        CharacterImage image = require(id);
+        MediaObject media = image.getMediaObject();
+        images.delete(image);
+        deleteMedia(media);
     }
 
     private CharacterImage apply(CharacterImageRequest request, CharacterImage image) {
@@ -68,6 +84,14 @@ public class CharacterImageService {
         return image;
     }
 
+    private void deleteMedia(MediaObject media) {
+        if (media == null) {
+            return;
+        }
+        storage.delete(media);
+        mediaObjects.delete(media);
+    }
+
     private CharacterImage require(Long id) {
         return NotFoundException.require(images.findById(id), "Character image", id);
     }
@@ -77,6 +101,6 @@ public class CharacterImageService {
     }
 
     private MediaObject media(Long id) {
-        return NotFoundException.require(mediaObjects.findById(id), "Media", id);
+        return id == null ? null : NotFoundException.require(mediaObjects.findById(id), "Media", id);
     }
 }

@@ -7,14 +7,17 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -43,17 +46,35 @@ public class PersonImageHandler {
         return images.findById(id);
     }
 
-    @Operation(summary = "Прикрепить изображение к человеку")
-    @PostMapping("/api/person-images")
+    @Operation(summary = "Прикрепить изображение к человеку", description = "JSON (attach существующего mediaObjectId) либо multipart/form-data с файлом (file)")
+    @PostMapping(value = "/api/person-images", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public PersonImageResponse create(@RequestBody PersonImageRequest request) {
-        return images.create(request);
+    public PersonImageResponse createJson(@RequestBody PersonImageRequest request) {
+        return images.create(request, null);
     }
 
-    @Operation(summary = "Изменить изображение человека")
-    @PutMapping("/api/person-images/{id}")
-    public PersonImageResponse update(@PathVariable Long id, @RequestBody PersonImageRequest request) {
-        return images.update(id, request);
+    @PostMapping(value = "/api/person-images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public PersonImageResponse createMultipart(
+            @RequestPart("request") PersonImageRequest request,
+            @RequestPart(value = "file", required = false) MultipartFile file
+    ) {
+        return images.create(request, file);
+    }
+
+    @Operation(summary = "Изменить изображение человека", description = "JSON либо multipart/form-data: JSON-часть request + необязательный новый файл (file)")
+    @PutMapping(value = "/api/person-images/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public PersonImageResponse updateJson(@PathVariable Long id, @RequestBody PersonImageRequest request) {
+        return images.update(id, request, null);
+    }
+
+    @PutMapping(value = "/api/person-images/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public PersonImageResponse updateMultipart(
+            @PathVariable Long id,
+            @RequestPart("request") PersonImageRequest request,
+            @RequestPart(value = "file", required = false) MultipartFile file
+    ) {
+        return images.update(id, request, file);
     }
 
     @Operation(summary = "Открепить изображение человека")

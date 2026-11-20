@@ -8,7 +8,11 @@ import com.example.marvel.exception.ConflictException;
 import com.example.marvel.exception.NotFoundException;
 import com.example.marvel.mapper.MovieMapper;
 import com.example.marvel.repository.McuPhaseRepository;
+import com.example.marvel.repository.MediaObjectRepository;
+import com.example.marvel.repository.MovieImageRepository;
 import com.example.marvel.repository.MovieRepository;
+import com.example.marvel.repository.SoundtrackRepository;
+import com.example.marvel.repository.TrackRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,11 +39,26 @@ class MovieServiceTest {
     @Mock
     private McuPhaseRepository phases;
 
+    @Mock
+    private MediaStorageService storage;
+
+    @Mock
+    private MediaObjectRepository mediaObjects;
+
+    @Mock
+    private MovieImageRepository movieImages;
+
+    @Mock
+    private SoundtrackRepository soundtracks;
+
+    @Mock
+    private TrackRepository tracks;
+
     private MovieService service;
 
     @BeforeEach
     void setUp() {
-        service = new MovieService(movies, phases, new MovieMapper());
+        service = new MovieService(movies, phases, new MovieMapper(), storage, mediaObjects, movieImages, soundtracks, tracks);
     }
 
     @Test
@@ -75,7 +94,7 @@ class MovieServiceTest {
             return saved;
         });
 
-        var response = service.create(request(3L));
+        var response = service.create(request(3L), null);
 
         assertEquals(MovieStatus.ANNOUNCED, response.status());
         assertEquals(3L, response.phaseId());
@@ -85,11 +104,11 @@ class MovieServiceTest {
     @Test
     void rejectsDuplicateSlugAndMissingPhase() {
         when(movies.existsBySlug("iron-man")).thenReturn(true);
-        assertThrows(ConflictException.class, () -> service.create(request(null)));
+        assertThrows(ConflictException.class, () -> service.create(request(null), null));
 
         when(movies.existsBySlug("iron-man")).thenReturn(false);
         when(phases.findById(9L)).thenReturn(Optional.empty());
-        assertThrows(NotFoundException.class, () -> service.create(request(9L)));
+        assertThrows(NotFoundException.class, () -> service.create(request(9L), null));
         verify(movies, never()).save(any());
     }
 
@@ -99,11 +118,11 @@ class MovieServiceTest {
         when(movies.findById(1L)).thenReturn(Optional.of(movie));
         when(movies.save(any(Movie.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        assertEquals("Iron Man 2", service.update(1L, renamed("iron-man")).title());
+        assertEquals("Iron Man 2", service.update(1L, renamed("iron-man"), null).title());
         verify(movies, never()).existsBySlug(any());
 
         when(movies.existsBySlug("thor")).thenReturn(true);
-        assertThrows(ConflictException.class, () -> service.update(1L, renamed("thor")));
+        assertThrows(ConflictException.class, () -> service.update(1L, renamed("thor"), null));
     }
 
     @Test

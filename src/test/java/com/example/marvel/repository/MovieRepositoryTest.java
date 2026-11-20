@@ -15,29 +15,29 @@ class MovieRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void listsMoviesByReleaseDateAndByChronology() {
-        movies.save(CatalogFixtures.movie("avengers", "The Avengers", LocalDate.of(2012, 5, 4), 3));
-        movies.save(CatalogFixtures.movie("secret-wars", "Secret Wars", null, null));
-        movies.save(CatalogFixtures.movie("iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
+        movies.save(CatalogFixtures.movie("t-avengers", "The Avengers", LocalDate.of(2012, 5, 4), 3));
+        movies.save(CatalogFixtures.movie("t-secret-wars", "Secret Wars", null, null));
+        movies.save(CatalogFixtures.movie("t-iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
 
         assertThat(movies.findAllByOrderByReleaseDateAscTitleAsc())
                 .extracting(Movie::getSlug)
-                .containsExactly("iron-man", "avengers", "secret-wars");
+                .containsSubsequence("t-iron-man", "t-avengers", "t-secret-wars");
         assertThat(movies.findAllByOrderByChronologyOrderAscTitleAsc())
                 .extracting(Movie::getSlug)
-                .containsExactly("iron-man", "avengers", "secret-wars");
+                .containsSubsequence("t-iron-man", "t-avengers", "t-secret-wars");
     }
 
     @Test
     void adminCanEditAndDeleteMovie() {
-        Movie movie = movies.save(CatalogFixtures.movie("iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
+        Movie movie = movies.save(CatalogFixtures.movie("t-iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
         movie.setTitle("Железный человек");
         movies.save(movie);
 
-        assertThat(movies.findBySlug("iron-man")).get().extracting(Movie::getTitle).isEqualTo("Железный человек");
-        assertThat(movies.existsBySlug("iron-man")).isTrue();
+        assertThat(movies.findBySlug("t-iron-man")).get().extracting(Movie::getTitle).isEqualTo("Железный человек");
+        assertThat(movies.existsBySlug("t-iron-man")).isTrue();
 
         movies.deleteById(movie.getId());
 
-        assertThat(movies.findBySlug("iron-man")).isEmpty();
+        assertThat(movies.findBySlug("t-iron-man")).isEmpty();
     }
 }

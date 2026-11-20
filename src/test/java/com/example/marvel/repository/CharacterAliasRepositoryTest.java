@@ -17,7 +17,7 @@ class CharacterAliasRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void adminCanAddAndDeleteAliases() {
-        MarvelCharacter stark = characters.save(CatalogFixtures.character("tony-stark", "Tony Stark"));
+        MarvelCharacter stark = characters.save(CatalogFixtures.character("t-tony-stark", "Tony Stark"));
         aliases.save(alias(stark, "Shellhead"));
         aliases.save(alias(stark, "Iron Man"));
 

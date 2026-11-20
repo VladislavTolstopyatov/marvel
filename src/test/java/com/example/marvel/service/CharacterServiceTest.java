@@ -5,7 +5,9 @@ import com.example.marvel.entity.MarvelCharacter;
 import com.example.marvel.exception.ConflictException;
 import com.example.marvel.exception.NotFoundException;
 import com.example.marvel.mapper.CharacterMapper;
+import com.example.marvel.repository.CharacterImageRepository;
 import com.example.marvel.repository.MarvelCharacterRepository;
+import com.example.marvel.repository.MediaObjectRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,11 +29,20 @@ class CharacterServiceTest {
     @Mock
     private MarvelCharacterRepository characters;
 
+    @Mock
+    private MediaStorageService storage;
+
+    @Mock
+    private MediaObjectRepository mediaObjects;
+
+    @Mock
+    private CharacterImageRepository characterImages;
+
     private CharacterService service;
 
     @BeforeEach
     void setUp() {
-        service = new CharacterService(characters, new CharacterMapper());
+        service = new CharacterService(characters, new CharacterMapper(), storage, mediaObjects, characterImages);
     }
 
     @Test
@@ -48,7 +59,7 @@ class CharacterServiceTest {
     void rejectsDuplicateSlugOnCreate() {
         when(characters.existsBySlug("iron-man")).thenReturn(true);
 
-        assertThrows(ConflictException.class, () -> service.create(request("iron-man")));
+        assertThrows(ConflictException.class, () -> service.create(request("iron-man"), null));
     }
 
     @Test
@@ -71,7 +82,7 @@ class CharacterServiceTest {
 
         assertEquals("Genius", service.update(1L, new CharacterRequest(
                 "iron-man", "Iron Man", "Tony Stark", "Genius", "human", null
-        )).biography());
+        ), null).biography());
     }
 
     private CharacterRequest request(String slug) {

@@ -21,7 +21,7 @@ class CharacterImageRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void findsPrimaryPortraitOfCharacter() {
-        MarvelCharacter character = characters.save(CatalogFixtures.character("tony-stark", "Tony Stark"));
+        MarvelCharacter character = characters.save(CatalogFixtures.character("t-tony-stark", "Tony Stark"));
         CharacterImage portrait = images.save(image(character, "characters/1/portrait.webp", true));
 
         assertThat(images.findByCharacterIdOrderBySortOrderAsc(character.getId())).containsExactly(portrait);
@@ -30,7 +30,7 @@ class CharacterImageRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void adminCanDeleteCharacterImage() {
-        MarvelCharacter character = characters.save(CatalogFixtures.character("tony-stark", "Tony Stark"));
+        MarvelCharacter character = characters.save(CatalogFixtures.character("t-tony-stark", "Tony Stark"));
         CharacterImage portrait = images.save(image(character, "characters/1/portrait.webp", true));
 
         images.deleteById(portrait.getId());

@@ -36,11 +36,14 @@ class TrackServiceTest {
     @Mock
     private MediaObjectRepository mediaObjects;
 
+    @Mock
+    private MediaStorageService storage;
+
     private TrackService service;
 
     @BeforeEach
     void setUp() {
-        service = new TrackService(tracks, soundtracks, mediaObjects, new TrackMapper());
+        service = new TrackService(tracks, soundtracks, mediaObjects, new TrackMapper(), storage);
     }
 
     @Test
@@ -59,7 +62,7 @@ class TrackServiceTest {
             return saved;
         });
 
-        var response = service.create(new TrackRequest(4L, "Iron Man", 1, new BigDecimal("180.5"), "Ramin Djawadi", null));
+        var response = service.create(new TrackRequest(4L, "Iron Man", 1, new BigDecimal("180.5"), "Ramin Djawadi", null), null);
 
         assertEquals(6L, response.id());
         assertNull(response.audioMediaId());
@@ -69,7 +72,7 @@ class TrackServiceTest {
     void reportsMissingSoundtrack() {
         when(soundtracks.findById(9L)).thenReturn(Optional.empty());
 
-        assertThrows(NotFoundException.class, () -> service.create(new TrackRequest(9L, "Iron Man", 1, null, null, null)));
+        assertThrows(NotFoundException.class, () -> service.create(new TrackRequest(9L, "Iron Man", 1, null, null, null), null));
     }
 
     private Soundtrack soundtrack() {

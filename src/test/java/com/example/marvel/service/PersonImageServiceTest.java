@@ -36,11 +36,14 @@ class PersonImageServiceTest {
     @Mock
     private MediaObjectRepository mediaObjects;
 
+    @Mock
+    private MediaStorageService storage;
+
     private PersonImageService service;
 
     @BeforeEach
     void setUp() {
-        service = new PersonImageService(images, people, mediaObjects, new PersonImageMapper());
+        service = new PersonImageService(images, people, mediaObjects, new PersonImageMapper(), storage);
     }
 
     @Test
@@ -56,7 +59,7 @@ class PersonImageServiceTest {
         when(mediaObjects.findById(2L)).thenReturn(Optional.of(media()));
         when(images.save(org.mockito.ArgumentMatchers.any(PersonImage.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        service.create(new PersonImageRequest(1L, 2L, null, "portrait", 3, true));
+        service.create(new PersonImageRequest(1L, 2L, null, "portrait", 3, true), null);
 
         ArgumentCaptor<PersonImage> saved = ArgumentCaptor.forClass(PersonImage.class);
         verify(images).save(saved.capture());

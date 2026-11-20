@@ -46,7 +46,7 @@ class TrackRepositoryTest extends RepositoryIntegrationTest {
     }
 
     private Soundtrack soundtrack() {
-        Movie movie = movies.save(CatalogFixtures.movie("iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
+        Movie movie = movies.save(CatalogFixtures.movie("t-iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
         Soundtrack soundtrack = new Soundtrack();
         soundtrack.setMovie(movie);
         soundtrack.setTitle("Score");

@@ -48,20 +48,22 @@ const mainFields = [
   },
   { key: 'phaseId', label: 'Фаза (id)', type: 'number' },
   { key: 'trailerUrl', label: 'Трейлер (URL)' },
-  { key: 'chronologyOrder', label: '№ в хронологии', type: 'number' }
+  { key: 'chronologyOrder', label: '№ в хронологии', type: 'number' },
+  { key: 'posterFile', label: 'Новый постер — файл (пусто = прежний)', type: 'file', accept: 'image/*' }
 ]
 
 async function saveMain(form) {
   error.value = ''
   try {
+    const { posterFile, ...rest } = form
     await moviesApi.update(movieId, {
-      ...form,
-      runtimeMinutes: form.runtimeMinutes === '' ? null : Number(form.runtimeMinutes),
-      chronologyOrder: form.chronologyOrder === '' ? null : Number(form.chronologyOrder),
-      phaseId: form.phaseId === '' ? null : Number(form.phaseId),
-      releaseDate: form.releaseDate || null,
-      status: form.status || 'ANNOUNCED'
-    })
+      ...rest,
+      runtimeMinutes: rest.runtimeMinutes === '' ? null : Number(rest.runtimeMinutes),
+      chronologyOrder: rest.chronologyOrder === '' ? null : Number(rest.chronologyOrder),
+      phaseId: rest.phaseId === '' ? null : Number(rest.phaseId),
+      releaseDate: rest.releaseDate || null,
+      status: rest.status || 'ANNOUNCED'
+    }, posterFile)
     movie.value = await moviesApi.byId(movieId)
     catalog.invalidate()
     editOpen.value = false
@@ -118,14 +120,14 @@ const trackFor = ref(null) // soundtrack row
 const stFields = [
   { key: 'title', label: 'Название саундтрека', required: true },
   { key: 'releaseDate', label: 'Дата выхода', type: 'date' },
-  { key: 'coverMediaId', label: 'ID обложки (media)', type: 'number' }
+  { key: 'coverFile', label: 'Обложка — файл (пусто = прежняя)', type: 'file', accept: 'image/*' }
 ]
 const trackFields = [
   { key: 'title', label: 'Название трека', required: true },
   { key: 'trackNumber', label: 'Номер трека', type: 'number', required: true },
   { key: 'durationSeconds', label: 'Длительность (сек)', type: 'number' },
   { key: 'artistName', label: 'Исполнитель' },
-  { key: 'audioMediaId', label: 'ID аудио (media)', type: 'number', placeholder: 'появится после загрузки аудио' }
+  { key: 'audioFile', label: 'Аудиофайл (пусто = прежний)', type: 'file', accept: 'audio/*' }
 ]
 
 async function refreshSoundtracks() {
@@ -143,17 +145,18 @@ function openStDialog(st) {
 
 async function saveSt(form) {
   try {
+    const { coverFile, ...rest } = form
     const payload = {
       movieId,
-      title: form.title,
-      composerId: form.composerId ? Number(form.composerId) : null,
-      releaseDate: form.releaseDate || null,
-      coverMediaId: form.coverMediaId ? Number(form.coverMediaId) : null
+      title: rest.title,
+      composerId: rest.composerId ? Number(rest.composerId) : null,
+      releaseDate: rest.releaseDate || null,
+      coverMediaId: null
     }
     if (editingSt.value) {
-      await soundtracksApi.update(editingSt.value.soundtrack.id, payload)
+      await soundtracksApi.update(editingSt.value.soundtrack.id, payload, coverFile)
     } else {
-      await soundtracksApi.create(payload)
+      await soundtracksApi.create(payload, coverFile)
     }
     stDialog.value = false
     await refreshSoundtracks()
@@ -177,18 +180,19 @@ function openTrackDialog(group, track) {
 
 async function saveTrack(form) {
   try {
+    const { audioFile, ...rest } = form
     const payload = {
       soundtrackId: trackFor.value.soundtrack.id,
-      title: form.title,
-      trackNumber: Number(form.trackNumber),
-      durationSeconds: form.durationSeconds === '' ? null : Number(form.durationSeconds),
-      artistName: form.artistName || null,
-      audioMediaId: form.audioMediaId ? Number(form.audioMediaId) : null
+      title: rest.title,
+      trackNumber: Number(rest.trackNumber),
+      durationSeconds: rest.durationSeconds === '' ? null : Number(rest.durationSeconds),
+      artistName: rest.artistName || null,
+      audioMediaId: null
     }
     if (editingTrack.value) {
-      await tracksApi.update(editingTrack.value.id, payload)
+      await tracksApi.update(editingTrack.value.id, payload, audioFile)
     } else {
-      await tracksApi.create(payload)
+      await tracksApi.create(payload, audioFile)
     }
     trackDialog.value = false
     await refreshSoundtracks()
@@ -199,24 +203,9 @@ async function saveTrack(form) {
 }
 
 async function removeTrack(track) {
-  if (!confirm('Удалить трек?')) return
+  if (!confirm('Удалить трек вместе с аудиофайлом?')) return
   await tracksApi.remove(track.id)
   await refreshSoundtracks()
-}
-
-async function onAudioUploaded(group, media) {
-  // подставляем id загруженного аудио в поле диалога трека
-  openTrackDialog(group, null)
-  trackFields.forEach(f => { if (f.key === 'audioMediaId') f.placeholder = `загружено: ${media.id}` })
-  trackAudioJustUploaded.value = media.id
-}
-
-const trackAudioJustUploaded = ref(null)
-
-// хак: при открытии диалога после загрузки — подставляем audioMediaId через initial
-function openTrackDialogWithUpload(group) {
-  trackAudioJustUploaded.value = null
-  openTrackDialog(group, null)
 }
 
 // ---------- каст ----------
@@ -485,7 +474,7 @@ onMounted(async () => {
               </tr>
             </tbody>
           </table>
-          <button class="btn small mt" @click="openTrackDialogWithUpload(group)">+ Добавить трек</button>
+          <button class="btn small mt" @click="openTrackDialog(group, null)">+ Добавить трек</button>
         </div>
       </div>
 
@@ -574,7 +563,7 @@ onMounted(async () => {
       v-model="trackDialog"
       :title="editingTrack ? 'Изменить трек' : 'Новый трек'"
       :fields="trackFields"
-      :initial="editingTrack || (trackAudioJustUploaded ? { audioMediaId: trackAudioJustUploaded } : {})"
+      :initial="editingTrack || {}"
       @save="saveTrack"
     />
     <FormDialog

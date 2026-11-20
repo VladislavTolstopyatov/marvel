@@ -21,7 +21,7 @@ class PersonImageRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void findsPortraitAndGalleryOfPerson() {
-        Person person = people.save(CatalogFixtures.person("robert-downey-jr", "Robert Downey Jr."));
+        Person person = people.save(CatalogFixtures.person("t-robert-downey-jr", "Robert Downey Jr."));
         images.save(image(person, "people/1/gallery.webp", ProfileImageRole.GALLERY, 1, false));
         PersonImage portrait = images.save(image(person, "people/1/portrait.webp", ProfileImageRole.PORTRAIT, 0, true));
 
@@ -31,7 +31,7 @@ class PersonImageRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void adminCanDeletePersonImage() {
-        Person person = people.save(CatalogFixtures.person("robert-downey-jr", "Robert Downey Jr."));
+        Person person = people.save(CatalogFixtures.person("t-robert-downey-jr", "Robert Downey Jr."));
         PersonImage portrait = images.save(image(person, "people/1/portrait.webp", ProfileImageRole.PORTRAIT, 0, true));
 
         images.deleteById(portrait.getId());

@@ -11,5 +11,7 @@ public interface MovieImageRepository extends JpaRepository<MovieImage, Long> {
 
     List<MovieImage> findByMovieIdOrderBySortOrderAsc(Long movieId);
 
+    List<MovieImage> findByMovieIdAndRole(Long movieId, MovieImageRole role);
+
     Optional<MovieImage> findByMovieIdAndRoleAndPrimaryTrue(Long movieId, MovieImageRole role);
 }

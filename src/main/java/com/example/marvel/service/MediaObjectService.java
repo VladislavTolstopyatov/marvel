@@ -47,10 +47,11 @@ public class MediaObjectService {
         return mapper.toResponse(mediaObjects.save(media));
     }
 
-    /** Открывает поток байтов файла из MinIO. */
+    /** Открывает поток байтов файла из MinIO. Для внешних записей поток не нужен — хендлер отдаёт 302. */
     public LoadedFile load(Long id) {
         MediaObject media = require(id);
-        return new LoadedFile(media, storage.openStream(media));
+        InputStream stream = "external".equals(media.getBucket()) ? null : storage.openStream(media);
+        return new LoadedFile(media, stream);
     }
 
     public record LoadedFile(MediaObject meta, InputStream content) {
@@ -76,11 +77,13 @@ public class MediaObjectService {
         return mapper.toResponse(mediaObjects.save(media));
     }
 
-    /** Удаляет и объект из MinIO, и запись метаданных. */
+    /** Удаляет объект из MinIO (кроме внешних записей) и запись метаданных. */
     @Transactional
     public void delete(Long id) {
         MediaObject media = require(id);
-        storage.delete(media);
+        if (!"external".equals(media.getBucket())) {
+            storage.delete(media);
+        }
         mediaObjects.delete(media);
     }
 

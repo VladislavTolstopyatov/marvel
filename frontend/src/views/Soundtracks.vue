@@ -29,7 +29,7 @@ onMounted(async () => {
   loading.value = true
   error.value = ''
   try {
-    await catalog.ensureMovies()
+    await Promise.all([catalog.ensureMovies(), catalog.ensurePeople()])
     const list = await soundtracksApi.all()
     groups.value = await Promise.all(list.map(async (st) => ({
       soundtrack: st,

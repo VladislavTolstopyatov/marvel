@@ -9,6 +9,7 @@ import com.example.marvel.repository.MediaObjectRepository;
 import com.example.marvel.repository.MovieRepository;
 import com.example.marvel.repository.PersonRepository;
 import com.example.marvel.repository.SoundtrackRepository;
+import com.example.marvel.repository.TrackRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -41,11 +42,17 @@ class SoundtrackServiceTest {
     @Mock
     private MediaObjectRepository mediaObjects;
 
+    @Mock
+    private TrackRepository tracks;
+
+    @Mock
+    private MediaStorageService storage;
+
     private SoundtrackService service;
 
     @BeforeEach
     void setUp() {
-        service = new SoundtrackService(soundtracks, movies, people, mediaObjects, new SoundtrackMapper());
+        service = new SoundtrackService(soundtracks, movies, people, mediaObjects, tracks, new SoundtrackMapper(), storage);
     }
 
     @Test
@@ -65,7 +72,7 @@ class SoundtrackServiceTest {
             return saved;
         });
 
-        var response = service.create(new SoundtrackRequest(1L, "Iron Man", null, null, null));
+        var response = service.create(new SoundtrackRequest(1L, "Iron Man", null, null, null), null);
 
         assertNull(response.composerId());
         assertNull(response.coverMediaId());

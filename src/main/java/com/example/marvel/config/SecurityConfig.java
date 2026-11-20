@@ -4,6 +4,7 @@ import com.example.marvel.entity.User;
 import com.example.marvel.exception.ApiError;
 import com.example.marvel.repository.UserRepository;
 import com.example.marvel.security.JwtAuthFilter;
+import com.example.marvel.security.JwtService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -31,9 +32,11 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final JwtAuthFilter jwtAuthFilter;
+    private final JwtService jwt;
     private final UserRepository users;
-    private final ObjectMapper objectMapper;
+    // Boot 4 по умолчанию авто-конфигурирует Jackson 3 (tools.jackson),
+    // поэтому ObjectMapper из Jackson 2 создаём сами
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -60,7 +63,7 @@ public class SecurityConfig {
                                 writeError(response, HttpStatus.UNAUTHORIZED, "Authentication required"))
                         .accessDeniedHandler((request, response, exception) ->
                                 writeError(response, HttpStatus.FORBIDDEN, "Insufficient permissions")))
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new JwtAuthFilter(jwt, users), UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 

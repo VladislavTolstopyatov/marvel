@@ -8,8 +8,6 @@ const links = [
   { to: '/admin/characters', label: 'Персонажи' },
   { to: '/admin/people', label: 'Люди' },
   { to: '/admin/phases', label: 'Фазы' },
-  { to: '/admin/genres', label: 'Жанры' },
-  { to: '/admin/crew-roles', label: 'Роли группы' },
   { to: '/admin/users', label: 'Пользователи' },
   { to: '/admin/media', label: 'Медиа-файлы' }
 ]

@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,8 +17,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -53,17 +56,35 @@ public class PersonHandler {
         return people.findById(id);
     }
 
-    @Operation(summary = "Создать человека")
-    @PostMapping
+    @Operation(summary = "Создать человека", description = "JSON без файла либо multipart/form-data: JSON-часть request + необязательный портрет (file)")
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public PersonResponse create(@RequestBody PersonRequest request) {
-        return people.create(request);
+    public PersonResponse createJson(@RequestBody PersonRequest request) {
+        return people.create(request, null);
     }
 
-    @Operation(summary = "Изменить человека")
-    @PutMapping("/{id}")
-    public PersonResponse update(@PathVariable Long id, @RequestBody PersonRequest request) {
-        return people.update(id, request);
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public PersonResponse createMultipart(
+            @RequestPart("request") PersonRequest request,
+            @RequestPart(value = "file", required = false) MultipartFile portrait
+    ) {
+        return people.create(request, portrait);
+    }
+
+    @Operation(summary = "Изменить человека", description = "JSON без файла либо multipart/form-data: JSON-часть request + необязательный новый портрет (file)")
+    @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public PersonResponse updateJson(@PathVariable Long id, @RequestBody PersonRequest request) {
+        return people.update(id, request, null);
+    }
+
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public PersonResponse updateMultipart(
+            @PathVariable Long id,
+            @RequestPart("request") PersonRequest request,
+            @RequestPart(value = "file", required = false) MultipartFile portrait
+    ) {
+        return people.update(id, request, portrait);
     }
 
     @Operation(summary = "Удалить человека")

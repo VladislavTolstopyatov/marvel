@@ -43,9 +43,10 @@ const fields = [
       { value: 'RELEASED', label: 'В прокате' }
     ]
   },
-  { key: 'phaseId', label: 'Фаза', type: 'number', placeholder: 'id фазы (см. раздел Фазы)' },
+  { key: 'phaseId', label: 'Фаза (id)', type: 'number', placeholder: 'см. раздел Фазы' },
   { key: 'trailerUrl', label: 'Ссылка на трейлер' },
-  { key: 'chronologyOrder', label: '№ в хронологии', type: 'number' }
+  { key: 'chronologyOrder', label: '№ в хронологии', type: 'number' },
+  { key: 'posterFile', label: 'Постер — файл (пусто = оставить прежний)', type: 'file', accept: 'image/*' }
 ]
 
 async function refresh() {
@@ -73,18 +74,19 @@ function openEdit(movie) {
 async function save(form) {
   error.value = ''
   try {
+    const { posterFile, ...rest } = form
     const payload = {
-      ...form,
-      runtimeMinutes: form.runtimeMinutes === '' ? null : Number(form.runtimeMinutes),
-      chronologyOrder: form.chronologyOrder === '' ? null : Number(form.chronologyOrder),
-      phaseId: form.phaseId === '' ? null : Number(form.phaseId),
-      releaseDate: form.releaseDate || null,
-      status: form.status || 'ANNOUNCED'
+      ...rest,
+      runtimeMinutes: rest.runtimeMinutes === '' ? null : Number(rest.runtimeMinutes),
+      chronologyOrder: rest.chronologyOrder === '' ? null : Number(rest.chronologyOrder),
+      phaseId: rest.phaseId === '' ? null : Number(rest.phaseId),
+      releaseDate: rest.releaseDate || null,
+      status: rest.status || 'ANNOUNCED'
     }
     if (editing.value) {
-      await moviesApi.update(editing.value.id, payload)
+      await moviesApi.update(editing.value.id, payload, posterFile)
     } else {
-      await moviesApi.create(payload)
+      await moviesApi.create(payload, posterFile)
     }
     dialogOpen.value = false
     catalog.invalidate()

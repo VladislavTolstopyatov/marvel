@@ -13,6 +13,7 @@ import com.example.marvel.repository.TrackRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -25,6 +26,7 @@ public class TrackService {
     private final SoundtrackRepository soundtracks;
     private final MediaObjectRepository mediaObjects;
     private final TrackMapper mapper;
+    private final MediaStorageService storage;
 
     public List<TrackResponse> findBySoundtrack(Long soundtrackId) {
         return tracks.findBySoundtrackIdOrderByTrackNumberAsc(soundtrackId).stream().map(mapper::toResponse).toList();
@@ -35,28 +37,51 @@ public class TrackService {
     }
 
     @Transactional
-    public TrackResponse create(TrackRequest request) {
-        return mapper.toResponse(tracks.save(apply(request, new Track())));
+    public TrackResponse create(TrackRequest request, MultipartFile audio) {
+        Track track = new Track();
+        apply(request, track);
+        if (audio != null && !audio.isEmpty()) {
+            // загруженный файл приоритетнее audioMediaId из request
+            deleteMedia(track.getAudio());
+            track.setAudio(mediaObjects.save(storage.upload(audio)));
+        }
+        return mapper.toResponse(tracks.save(track));
     }
 
     @Transactional
-    public TrackResponse update(Long id, TrackRequest request) {
-        return mapper.toResponse(tracks.save(apply(request, require(id))));
+    public TrackResponse update(Long id, TrackRequest request, MultipartFile audio) {
+        Track track = require(id);
+        apply(request, track);
+        if (audio != null && !audio.isEmpty()) {
+            deleteMedia(track.getAudio());
+            track.setAudio(mediaObjects.save(storage.upload(audio)));
+        }
+        return mapper.toResponse(tracks.save(track));
     }
 
     @Transactional
     public void delete(Long id) {
-        tracks.delete(require(id));
+        Track track = require(id);
+        MediaObject audio = track.getAudio();
+        tracks.delete(track);
+        deleteMedia(audio);
     }
 
-    private Track apply(TrackRequest request, Track track) {
+    private void apply(TrackRequest request, Track track) {
         track.setSoundtrack(soundtrack(request.soundtrackId()));
         track.setTitle(request.title());
         track.setTrackNumber(request.trackNumber());
         track.setDurationSeconds(request.durationSeconds());
         track.setArtistName(request.artistName());
         track.setAudio(media(request.audioMediaId()));
-        return track;
+    }
+
+    private void deleteMedia(MediaObject media) {
+        if (media == null) {
+            return;
+        }
+        storage.delete(media);
+        mediaObjects.delete(media);
     }
 
     private Track require(Long id) {

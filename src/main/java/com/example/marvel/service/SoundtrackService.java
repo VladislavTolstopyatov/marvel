@@ -6,16 +6,20 @@ import com.example.marvel.entity.MediaObject;
 import com.example.marvel.entity.Movie;
 import com.example.marvel.entity.Person;
 import com.example.marvel.entity.Soundtrack;
+import com.example.marvel.entity.Track;
 import com.example.marvel.exception.NotFoundException;
 import com.example.marvel.mapper.SoundtrackMapper;
 import com.example.marvel.repository.MediaObjectRepository;
 import com.example.marvel.repository.MovieRepository;
 import com.example.marvel.repository.PersonRepository;
 import com.example.marvel.repository.SoundtrackRepository;
+import com.example.marvel.repository.TrackRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -27,7 +31,9 @@ public class SoundtrackService {
     private final MovieRepository movies;
     private final PersonRepository people;
     private final MediaObjectRepository mediaObjects;
+    private final TrackRepository tracks;
     private final SoundtrackMapper mapper;
+    private final MediaStorageService storage;
 
     public List<SoundtrackResponse> findByMovie(Long movieId) {
         return soundtracks.findByMovieIdOrderByTitleAsc(movieId).stream().map(mapper::toResponse).toList();
@@ -42,18 +48,40 @@ public class SoundtrackService {
     }
 
     @Transactional
-    public SoundtrackResponse create(SoundtrackRequest request) {
-        return mapper.toResponse(soundtracks.save(apply(request, new Soundtrack())));
+    public SoundtrackResponse create(SoundtrackRequest request, MultipartFile cover) {
+        Soundtrack soundtrack = apply(request, new Soundtrack());
+        if (cover != null && !cover.isEmpty()) {
+            soundtrack.setCover(mediaObjects.save(storage.upload(cover)));
+        }
+        return mapper.toResponse(soundtracks.save(soundtrack));
     }
 
     @Transactional
-    public SoundtrackResponse update(Long id, SoundtrackRequest request) {
-        return mapper.toResponse(soundtracks.save(apply(request, require(id))));
+    public SoundtrackResponse update(Long id, SoundtrackRequest request, MultipartFile cover) {
+        Soundtrack soundtrack = require(id);
+        apply(request, soundtrack);
+        if (cover != null && !cover.isEmpty()) {
+            // старую обложку удаляем из MinIO, новую загружаем на её место
+            deleteMedia(soundtrack.getCover());
+            soundtrack.setCover(mediaObjects.save(storage.upload(cover)));
+        }
+        return mapper.toResponse(soundtracks.save(soundtrack));
     }
 
     @Transactional
     public void delete(Long id) {
-        soundtracks.delete(require(id));
+        Soundtrack soundtrack = require(id);
+        List<MediaObject> files = new ArrayList<>();
+        if (soundtrack.getCover() != null) {
+            files.add(soundtrack.getCover());
+        }
+        for (Track track : tracks.findBySoundtrackIdOrderByTrackNumberAsc(id)) {
+            if (track.getAudio() != null) {
+                files.add(track.getAudio());
+            }
+        }
+        soundtracks.delete(soundtrack);
+        files.forEach(this::deleteMedia);
     }
 
     private Soundtrack apply(SoundtrackRequest request, Soundtrack soundtrack) {
@@ -61,8 +89,18 @@ public class SoundtrackService {
         soundtrack.setTitle(request.title());
         soundtrack.setComposer(person(request.composerId()));
         soundtrack.setReleaseDate(request.releaseDate());
-        soundtrack.setCover(media(request.coverMediaId()));
+        if (request.coverMediaId() != null) {
+            soundtrack.setCover(media(request.coverMediaId()));
+        }
         return soundtrack;
+    }
+
+    private void deleteMedia(MediaObject media) {
+        if (media == null) {
+            return;
+        }
+        storage.delete(media);
+        mediaObjects.delete(media);
     }
 
     private Soundtrack require(Long id) {

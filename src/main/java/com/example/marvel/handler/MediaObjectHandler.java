@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -55,17 +54,16 @@ public class MediaObjectHandler {
         return media.findById(id);
     }
 
-    @Operation(summary = "Загрузить файл в MinIO", description = "multipart/form-data с полем file; возвращает метаданные")
-    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @ResponseStatus(HttpStatus.CREATED)
-    public MediaObjectResponse upload(@RequestParam("file") MultipartFile file) {
-        return media.upload(file);
-    }
-
-    @Operation(summary = "Содержимое файла", description = "Байты из MinIO: картинки для <img>, аудио для плеера")
+    @Operation(summary = "Содержимое файла", description = "Байты из MinIO: картинки для <img>, аудио для плеера. Для внешних записей (bucket=external) — 302 на исходный URL")
     @GetMapping("/{id}/content")
-    public ResponseEntity<InputStreamResource> content(@PathVariable Long id) {
+    public ResponseEntity<?> content(@PathVariable Long id) {
         MediaObjectService.LoadedFile loaded = media.load(id);
+        // внешняя запись: в object_key лежит полный URL — браузер сам перейдёт на источник
+        if ("external".equals(loaded.meta().getBucket())) {
+            return ResponseEntity.status(HttpStatus.FOUND)
+                    .location(java.net.URI.create(loaded.meta().getObjectKey()))
+                    .build();
+        }
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(loaded.meta().getMimeType()))
                 .contentLength(loaded.meta().getSizeBytes())

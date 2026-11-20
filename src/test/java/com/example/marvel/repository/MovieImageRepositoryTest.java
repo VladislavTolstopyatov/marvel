@@ -23,7 +23,7 @@ class MovieImageRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void findsImagesOfMovieAndPrimaryPoster() {
-        Movie movie = movies.save(CatalogFixtures.movie("iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
+        Movie movie = movies.save(CatalogFixtures.movie("t-iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
         images.save(image(movie, "movies/1/stills/1.webp", MovieImageRole.STILL, 2, false));
         MovieImage poster = images.save(image(movie, "movies/1/poster/cover.webp", MovieImageRole.POSTER, 0, true));
 
@@ -36,7 +36,7 @@ class MovieImageRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void adminCanDeleteImage() {
-        Movie movie = movies.save(CatalogFixtures.movie("iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
+        Movie movie = movies.save(CatalogFixtures.movie("t-iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
         MovieImage poster = images.save(image(movie, "movies/1/poster/cover.webp", MovieImageRole.POSTER, 0, true));
 
         images.deleteById(poster.getId());

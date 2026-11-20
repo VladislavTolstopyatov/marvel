@@ -18,9 +18,9 @@ class CharacterRelationRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void buildsDiagramEdgesInBothDirections() {
-        MarvelCharacter stark = characters.save(CatalogFixtures.character("tony-stark", "Tony Stark"));
-        MarvelCharacter peter = characters.save(CatalogFixtures.character("peter-parker", "Peter Parker"));
-        MarvelCharacter pepper = characters.save(CatalogFixtures.character("pepper-potts", "Pepper Potts"));
+        MarvelCharacter stark = characters.save(CatalogFixtures.character("t-tony-stark", "Tony Stark"));
+        MarvelCharacter peter = characters.save(CatalogFixtures.character("t-peter-parker", "Peter Parker"));
+        MarvelCharacter pepper = characters.save(CatalogFixtures.character("t-pepper-potts", "Pepper Potts"));
         relations.save(relation(stark, peter, CharacterRelationKind.MENTOR));
         relations.save(relation(pepper, stark, CharacterRelationKind.FAMILY));
 
@@ -34,8 +34,8 @@ class CharacterRelationRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void adminCanDeleteRelation() {
-        MarvelCharacter stark = characters.save(CatalogFixtures.character("tony-stark", "Tony Stark"));
-        MarvelCharacter peter = characters.save(CatalogFixtures.character("peter-parker", "Peter Parker"));
+        MarvelCharacter stark = characters.save(CatalogFixtures.character("t-tony-stark", "Tony Stark"));
+        MarvelCharacter peter = characters.save(CatalogFixtures.character("t-peter-parker", "Peter Parker"));
         CharacterRelation mentor = relations.save(relation(stark, peter, CharacterRelationKind.MENTOR));
 
         relations.deleteById(mentor.getId());

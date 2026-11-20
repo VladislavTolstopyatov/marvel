@@ -5,6 +5,8 @@ import com.example.marvel.entity.Person;
 import com.example.marvel.exception.ConflictException;
 import com.example.marvel.exception.NotFoundException;
 import com.example.marvel.mapper.PersonMapper;
+import com.example.marvel.repository.MediaObjectRepository;
+import com.example.marvel.repository.PersonImageRepository;
 import com.example.marvel.repository.PersonRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,11 +28,20 @@ class PersonServiceTest {
     @Mock
     private PersonRepository people;
 
+    @Mock
+    private MediaStorageService storage;
+
+    @Mock
+    private MediaObjectRepository mediaObjects;
+
+    @Mock
+    private PersonImageRepository personImages;
+
     private PersonService service;
 
     @BeforeEach
     void setUp() {
-        service = new PersonService(people, new PersonMapper());
+        service = new PersonService(people, new PersonMapper(), storage, mediaObjects, personImages);
     }
 
     @Test
@@ -49,7 +60,7 @@ class PersonServiceTest {
     void rejectsDuplicateSlug() {
         when(people.existsBySlug("robert-downey-jr")).thenReturn(true);
 
-        assertThrows(ConflictException.class, () -> service.create(request("robert-downey-jr")));
+        assertThrows(ConflictException.class, () -> service.create(request("robert-downey-jr"), null));
     }
 
     @Test
@@ -58,7 +69,7 @@ class PersonServiceTest {
         when(people.findById(1L)).thenReturn(Optional.of(person));
         when(people.save(any(Person.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        assertEquals("RDJ", service.update(1L, new PersonRequest("robert-downey-jr", "RDJ", null, null, null, null)).fullName());
+        assertEquals("RDJ", service.update(1L, new PersonRequest("robert-downey-jr", "RDJ", null, null, null, null), null).fullName());
     }
 
     private PersonRequest request(String slug) {

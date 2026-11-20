@@ -62,6 +62,13 @@ function close() {
           style="width: auto"
         />
         <input
+          v-else-if="field.type === 'file'"
+          class="input"
+          type="file"
+          :accept="field.accept || 'image/*'"
+          @change="(e) => { form[field.key] = e.target.files[0] || null }"
+        />
+        <input
           v-else
           v-model="form[field.key]"
           class="input"

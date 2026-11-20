@@ -18,9 +18,11 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.springframework.mock.web.MockMultipartFile;
 
 @WebMvcTest(MovieHandler.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -54,11 +56,11 @@ class MovieHandlerTest {
 
     @Test
     void returnsConflictBody() throws Exception {
-        when(movies.create(any())).thenThrow(new ConflictException("Movie slug already exists: iron-man"));
+        when(movies.create(any(), any())).thenThrow(new ConflictException("Movie slug already exists: iron-man"));
 
-        mockMvc.perform(post("/api/movies")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+        mockMvc.perform(multipart("/api/movies")
+                        .file(new MockMultipartFile(
+                                "request", "", MediaType.APPLICATION_JSON_VALUE, "{}".getBytes())))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409))
                 .andExpect(jsonPath("$.message").value("Movie slug already exists: iron-man"));

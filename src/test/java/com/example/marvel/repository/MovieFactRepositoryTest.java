@@ -19,7 +19,7 @@ class MovieFactRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void listsFilmingFactsInGivenOrder() {
-        Movie movie = movies.save(CatalogFixtures.movie("iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
+        Movie movie = movies.save(CatalogFixtures.movie("t-iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
         facts.save(fact(movie, "Костюм весил больше 30 кг.", 2));
         facts.save(fact(movie, "Часть сцен снимали на базе Эдвардс.", 0));
 
@@ -30,7 +30,7 @@ class MovieFactRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void adminCanEditAndDeleteFact() {
-        Movie movie = movies.save(CatalogFixtures.movie("iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
+        Movie movie = movies.save(CatalogFixtures.movie("t-iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
         MovieFact fact = facts.save(fact(movie, "Черновик факта", 0));
         fact.setBody("Роберт Дауни-младший импровизировал большую часть диалогов.");
         facts.save(fact);

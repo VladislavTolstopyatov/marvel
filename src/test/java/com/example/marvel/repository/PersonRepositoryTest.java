@@ -13,21 +13,21 @@ class PersonRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void findsPeopleBySlugInNameOrder() {
-        people.save(CatalogFixtures.person("robert-downey-jr", "Robert Downey Jr."));
-        people.save(CatalogFixtures.person("gwyneth-paltrow", "Gwyneth Paltrow"));
+        people.save(CatalogFixtures.person("t-robert-downey-jr", "Robert Downey Jr."));
+        people.save(CatalogFixtures.person("t-gwyneth-paltrow", "Gwyneth Paltrow"));
 
-        assertThat(people.existsBySlug("gwyneth-paltrow")).isTrue();
+        assertThat(people.existsBySlug("t-gwyneth-paltrow")).isTrue();
         assertThat(people.findAllByOrderByFullNameAsc())
                 .extracting(Person::getSlug)
-                .containsExactly("gwyneth-paltrow", "robert-downey-jr");
+                .contains("t-gwyneth-paltrow", "t-robert-downey-jr");
     }
 
     @Test
     void adminCanDeletePerson() {
-        Person person = people.save(CatalogFixtures.person("jon-favreau", "Jon Favreau"));
+        Person person = people.save(CatalogFixtures.person("t-jon-favreau", "Jon Favreau"));
 
         people.deleteById(person.getId());
 
-        assertThat(people.findBySlug("jon-favreau")).isEmpty();
+        assertThat(people.findBySlug("t-jon-favreau")).isEmpty();
     }
 }

@@ -20,8 +20,8 @@ class MovieRelationRepositoryTest extends RepositoryIntegrationTest {
 
     @Test
     void linksSequelAndLetsAdminRemoveIt() {
-        Movie ironMan = movies.save(CatalogFixtures.movie("iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
-        Movie ironMan2 = movies.save(CatalogFixtures.movie("iron-man-2", "Iron Man 2", LocalDate.of(2010, 5, 7), 2));
+        Movie ironMan = movies.save(CatalogFixtures.movie("t-iron-man", "Iron Man", LocalDate.of(2008, 5, 2), 1));
+        Movie ironMan2 = movies.save(CatalogFixtures.movie("t-iron-man-2", "Iron Man 2", LocalDate.of(2010, 5, 7), 2));
         MovieRelation sequel = new MovieRelation();
         sequel.setMovie(ironMan);
         sequel.setRelatedMovie(ironMan2);
