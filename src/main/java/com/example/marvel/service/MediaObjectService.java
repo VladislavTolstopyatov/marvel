@@ -1,5 +1,6 @@
 package com.example.marvel.service;
 
+import com.example.marvel.config.MinioProperties;
 import com.example.marvel.dto.MediaObjectRequest;
 import com.example.marvel.dto.MediaObjectResponse;
 import com.example.marvel.entity.MediaObject;
@@ -7,12 +8,19 @@ import com.example.marvel.exception.ConflictException;
 import com.example.marvel.exception.NotFoundException;
 import com.example.marvel.mapper.MediaObjectMapper;
 import com.example.marvel.repository.MediaObjectRepository;
+import io.minio.MinioClient;
+import io.minio.PutObjectArgs;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.List;
 
 @Service
@@ -23,6 +31,8 @@ public class MediaObjectService {
     private final MediaObjectRepository mediaObjects;
     private final MediaObjectMapper mapper;
     private final MediaStorageService storage;
+    private final MinioProperties minioProps;
+    private final MinioClient minioClient;
 
     public List<MediaObjectResponse> findAll() {
         return mediaObjects.findAll().stream().map(mapper::toResponse).toList();
@@ -35,27 +45,23 @@ public class MediaObjectService {
     public MediaObjectResponse findByBucketAndKey(String bucket, String objectKey) {
         return mapper.toResponse(NotFoundException.require(
                 mediaObjects.findByBucketAndObjectKey(bucket, objectKey),
-                "Media",
-                bucket + "/" + objectKey
+                "Media", bucket + "/" + objectKey
         ));
     }
 
-    /** Загружает файл в MinIO и сохраняет метаданные. */
     @Transactional
     public MediaObjectResponse upload(MultipartFile file) {
         MediaObject media = storage.upload(file);
         return mapper.toResponse(mediaObjects.save(media));
     }
 
-    /** Открывает поток байтов файла из MinIO. Для внешних записей поток не нужен — хендлер отдаёт 302. */
     public LoadedFile load(Long id) {
         MediaObject media = require(id);
         InputStream stream = "external".equals(media.getBucket()) ? null : storage.openStream(media);
         return new LoadedFile(media, stream);
     }
 
-    public record LoadedFile(MediaObject meta, InputStream content) {
-    }
+    public record LoadedFile(MediaObject meta, InputStream content) {}
 
     @Transactional
     public MediaObjectResponse create(MediaObjectRequest request) {
@@ -77,7 +83,6 @@ public class MediaObjectService {
         return mapper.toResponse(mediaObjects.save(media));
     }
 
-    /** Удаляет объект из MinIO (кроме внешних записей) и запись метаданных. */
     @Transactional
     public void delete(Long id) {
         MediaObject media = require(id);
@@ -85,6 +90,52 @@ public class MediaObjectService {
             storage.delete(media);
         }
         mediaObjects.delete(media);
+    }
+
+    /**
+     * Скачивает файл по внешнему URL и сохраняет его в MinIO,
+     * обновляя существующую запись (ID не меняется — все ссылки целы).
+     */
+    @Transactional
+    public MediaObjectResponse localize(Long id) {
+        MediaObject media = require(id);
+        if (!"external".equals(media.getBucket())) {
+            return mapper.toResponse(media);
+        }
+        try {
+            var request = HttpRequest.newBuilder(URI.create(media.getObjectKey())).GET().build();
+            var response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofByteArray());
+            if (response.statusCode() != 200) {
+                throw new IllegalStateException("HTTP " + response.statusCode());
+            }
+            byte[] buf = response.body();
+            if (buf.length < 500) throw new IllegalStateException("file too small");
+
+            String ext = extOf(media.getObjectKey());
+            String objectKey = "img-" + media.getId() + ext;
+            try (var in = new ByteArrayInputStream(buf)) {
+                minioClient.putObject(PutObjectArgs.builder()
+                        .bucket(minioProps.bucketName())
+                        .object(objectKey)
+                        .stream(in, buf.length, -1)
+                        .contentType(media.getMimeType())
+                        .build());
+            }
+            media.setBucket(minioProps.bucketName());
+            media.setObjectKey(objectKey);
+            media.setSizeBytes((long) buf.length);
+            mediaObjects.save(media);
+            return mapper.toResponse(media);
+        } catch (Exception e) {
+            if (e instanceof RuntimeException re) throw re;
+            throw new IllegalStateException("localize failed: " + e.getMessage(), e);
+        }
+    }
+
+    private String extOf(String url) {
+        String key = url.toLowerCase().split("\\?")[0];
+        int dot = key.lastIndexOf('.');
+        return dot > 0 ? key.substring(dot) : ".jpg";
     }
 
     private MediaObject require(Long id) {

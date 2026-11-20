@@ -55,7 +55,8 @@ insert into characters (slug, name, real_name, biography, species, first_appeara
     ('yondu', 'Йонду Удонта', 'Йонду Удонта', 'Кентавриец-изгой, приёмный отец Питера Куилла и лидер Раваджеров.', 'Кентавриец', 'Marvel Super-Heroes #13 (1967)'),
     ('mantis', 'Мантис', 'Мантис', 'Эмпат, выросшая у Эго: чувствует и успокаивает эмоции — даже Халка.', 'Человек (гибрид)', 'Avengers #112 (1973)'),
     ('galactus', 'Галактус', 'Галан', 'Пожиратель миров — древнее существо, питающееся энергией целых планет.', 'Космическое существо', 'Fantastic Four #48 (1966)'),
-    ('shalla-bal', 'Шалла-Бал', 'Шалла-Бал', 'Серебряный Сёрфер — геральд Галактуса, летящая сквозь вселенные в поисках миров для господина.', 'Жительница Зен-Ла', 'Silver Surfer #1 (1968)');
+    ('shalla-bal', 'Шалла-Бал', 'Шалла-Бал', 'Серебряный Сёрфер — геральд Галактуса, летящая сквозь вселенные в поисках миров для господина.', 'Жительница Зен-Ла', 'Silver Surfer #1 (1968)')
+on conflict (slug) do nothing;
 
 -- ---------- 2. АЛИАСЫ ----------
 insert into character_aliases (character_id, alias)
@@ -79,7 +80,8 @@ from (values
     ('galactus', 'Пожиратель миров'),
     ('shalla-bal', 'Серебряный Сёрфер')
 ) as a(char_slug, alias)
-join characters c on c.slug = a.char_slug;
+join characters c on c.slug = a.char_slug
+on conflict (character_id, alias) do nothing;
 
 -- ---------- 3. НОВЫЕ СВЯЗИ ----------
 insert into character_relations (character_id, related_character_id, relation)
@@ -129,7 +131,8 @@ from (values
     ('thaddeus-ross', 'tony-stark', 'enemy')
 ) as r(char_a, char_b, relation)
 join characters ca on ca.slug = r.char_a
-join characters cb on cb.slug = r.char_b;
+join characters cb on cb.slug = r.char_b
+on conflict (character_id, related_character_id, relation) do nothing;
 
 -- ---------- 4. НОВЫЕ ЛЮДИ ----------
 insert into people (slug, full_name, birth_date, death_date, birth_place) values
@@ -149,7 +152,8 @@ insert into people (slug, full_name, birth_date, death_date, birth_place) values
     ('pom-klementieff', 'Пом Клементьефф', '1986-05-03', null, 'Квебек, Канада'),
     ('ralph-ineson', 'Ральф Айнесон', null, null, 'Великобритания'),
     ('julia-garner', 'Джулия Гарнер', '1994-02-01', null, 'Бронкс, США'),
-    ('mickey-rourke', 'Микки Рурк', '1952-09-16', null, 'Майами, США');
+    ('mickey-rourke', 'Микки Рурк', '1952-09-16', null, 'Майами, США')
+on conflict (slug) do nothing;
 
 -- ---------- 5. ВНЕШНИЕ ИЗОБРАЖЕНИЯ ----------
 insert into media_objects (bucket, object_key, mime_type, size_bytes) values
@@ -215,49 +219,17 @@ insert into media_objects (bucket, object_key, mime_type, size_bytes) values
     ('external', 'https://upload.wikimedia.org/wikipedia/commons/8/86/Ralph_Ineson.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
     ('external', 'https://upload.wikimedia.org/wikipedia/commons/0/0b/Julia_Garner_in_2020%2C_cropped.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
     ('external', 'https://upload.wikimedia.org/wikipedia/commons/5/5e/Mickey_Rourke_in_Moscow.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://static.wikia.nocookie.net/marvelcinematicuniverse/images/2/2a/Thing_Infobox.png/revision/latest?cb=20250716011850', 'image/jpeg', 0),
-    ('external', 'https://static.wikia.nocookie.net/marvelcinematicuniverse/images/b/b8/Human_Torch_Infobox.png/revision/latest?cb=20250716012601', 'image/jpeg', 0),
-    ('external', 'https://static.wikia.nocookie.net/marvelcinematicuniverse/images/8/8e/Yelena_Belova_Infobox.jpg/revision/latest?cb=20261105174445', 'image/jpeg', 0),
-    ('external', 'https://static.wikia.nocookie.net/marvelcinematicuniverse/images/6/69/Invisible_Woman_Infobox.png/revision/latest?cb=20261118181407', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/e/ee/Awkwafina_by_Gage_Skidmore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/5/54/Alan_Taylor_2013_crop.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/1/12/Angelina_Jolie-643531_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/1/16/Ryan-fleck-anne-boden.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/3/36/Ben_Mendelsohn_by_Gage_Skidmore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/4/41/Bradley_Cooper_Is_This_Thing_On-41_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/8/83/Vin_Diesel_by_Gage_Skidmore_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/b/bd/Destin_Daniel_Cretton_by_Gage_Skidmore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/0/0e/Jake_Gyllenhaal_2019_by_Glenn_Francis.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/5/5d/Jacob_Batalon_%2828035642754%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/a/a3/Jake_Schreier_Deauville_2012.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/b/bc/Gemma_Chan_at_the_2026_Berlin_International_Film_Festival-69949_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/b/bf/Joseph_Quinn_by_Gage_Skidmore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/a/a7/John_Debney.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/a/a2/John_Murphy_by_Gage_Skidmore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/3/32/David_Harbour_2025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/e/ee/Guests_at_the_2026_Met_Gala_416_%28cropped_2%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/3/32/Kit_harrington_by_sachyn_mital_%28cropped_2%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/en/2/28/Craig_Armstrong_%28Composer%29.webp?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/webp', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/2/2f/Lashana_Lynch_interview_2019.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/b/ba/Lorne_Balfe.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/b/b7/Michael_Keaton-63916_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/1/1b/Marisa_Tomei_Photo_Op_GalaxyCon_Raleigh_2024_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/2/23/Sundance_Film_Festival_2024_-_DEVO_-_Mark_Mothersbaugh-104A2603.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/e/ee/Matt_Shakman.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/png', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/d/dd/Nia_DaCosta_on_the_Green_Carpet_at_the_2025_Zurich_Film_Festival_11.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/2/2b/PaulBettany-byPhilipRomano.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/3/3b/Richard_Madden_%2848462874707%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/0/03/Tell_Them_Willie_Boy_Is_Here_%E2%80%93_Robert_Redford_photo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/8/80/MKr383631_Salma_Hayek_%28Women_In_Motion%2C_Cannes_2025%29_crop.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/9/94/Sadie_Sink_%2843914734441%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/f/f3/Sam_Raimi_Photo_Op_GalaxyCon_Raleigh_2024_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/4/40/Tony_Leung_as_the_President_of_the_International_Competition_Jury_at_Opening_Ceremony_of_the_Tokyo_International_Film_Festival_2024_%2854578353950%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/b/b5/Wyatt_Russell_at_Comic_Con_Connections_26_19_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/8/81/Harrison_Ford_-_Televerse_2025-03.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Chlo%C3%A9_Zhao_at_the_2026_Berlin_International_Film_Festival-68507.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/4/43/Shawn_Levy_by_Gage_Skidmore_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/e/e0/Ebon_Moss-Bachrach_at_the_2026_New_York_Film_Festival_%282%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
-    ('external', 'https://upload.wikimedia.org/wikipedia/commons/9/9c/Emily_VanCamp_at_Televerse_2026.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0)
+    ('external', 'https://upload.wikimedia.org/wikipedia/commons/7/75/Son_Lux_in_2016.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
+    ('external', 'https://upload.wikimedia.org/wikipedia/commons/5/55/Cate_Shortland_by_Gage_Skidmore_%28cropped%29.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
+    ('external', 'https://upload.wikimedia.org/wikipedia/commons/c/c5/Master_class_with_Christophe_Beck_%28by_Canadian_File_Centre%29.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
+    ('external', 'https://upload.wikimedia.org/wikipedia/commons/2/2b/Laura_Karpman_at_the_2026_Sundance_Film_Festival_for_Give_Me_The_Ball%21_%28cropped%29.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
+    ('external', 'https://upload.wikimedia.org/wikipedia/commons/c/cc/Patrick_Doyle%2C_Qatar_Masterclass.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
+    ('external', 'https://upload.wikimedia.org/wikipedia/commons/0/05/Pinar_Toprak_at_TAFFF_2026.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
+    ('external', 'https://upload.wikimedia.org/wikipedia/commons/5/52/Tyler_Bates_SDCC_2014.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original', 'image/jpeg', 0),
+    ('external', 'https://upload.wikimedia.org/wikipedia/commons/9/9f/AFSOC_celebrates_Outstanding_Airmen_of_the_Year_%285%29.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled', 'image/jpeg', 0),
+    ('external', 'https://upload.wikimedia.org/wikipedia/commons/d/d0/Usaf.e3sentry.750pix.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled', 'image/jpeg', 0),
+    ('external', 'https://upload.wikimedia.org/wikipedia/commons/5/5b/Bourj_Hammoud01.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled', 'image/jpeg', 0),
+    ('external', 'https://upload.wikimedia.org/wikipedia/commons/7/7c/Coen_Brothers_at_the_Castro_Theater%2C_30_April_2016_01.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled', 'image/jpeg', 0)
 on conflict (bucket, object_key) do nothing;
 
 -- ---------- 6. ПРИВЯЗКА КАРТИНОК ----------
@@ -311,13 +283,14 @@ from (values
     ('mantis', 'https://static.wikia.nocookie.net/marvelcinematicuniverse/images/2/27/Mantis_Infobox.jpg/revision/latest?cb=20241126000747'),
     ('galactus', 'https://static.wikia.nocookie.net/marvelcinematicuniverse/images/a/a7/Galactus.png/revision/latest?cb=20250518161359'),
     ('shalla-bal', 'https://static.wikia.nocookie.net/marvelcinematicuniverse/images/6/65/Shalla-Bal_%28Silver_Surfer%29_Infobox.png/revision/latest?cb=20250716023128'),
-    ('ben-grimm', 'https://static.wikia.nocookie.net/marvelcinematicuniverse/images/2/2a/Thing_Infobox.png/revision/latest?cb=20250716011850'),
-    ('johnny-storm', 'https://static.wikia.nocookie.net/marvelcinematicuniverse/images/b/b8/Human_Torch_Infobox.png/revision/latest?cb=20250716012601'),
-    ('natasha-romanoff', 'https://static.wikia.nocookie.net/marvelcinematicuniverse/images/8/8e/Yelena_Belova_Infobox.jpg/revision/latest?cb=20261105174445'),
-    ('sue-storm', 'https://static.wikia.nocookie.net/marvelcinematicuniverse/images/6/69/Invisible_Woman_Infobox.png/revision/latest?cb=20261118181407')
+    ('john-walker', 'https://upload.wikimedia.org/wikipedia/commons/9/9f/AFSOC_celebrates_Outstanding_Airmen_of_the_Year_%285%29.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled'),
+    ('sentry', 'https://upload.wikimedia.org/wikipedia/commons/d/d0/Usaf.e3sentry.750pix.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled'),
+    ('john-walker', 'https://upload.wikimedia.org/wikipedia/commons/9/9f/AFSOC_celebrates_Outstanding_Airmen_of_the_Year_%285%29.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled'),
+    ('sentry', 'https://upload.wikimedia.org/wikipedia/commons/d/d0/Usaf.e3sentry.750pix.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled')
 ) as pv(char_slug, url)
 join characters c on c.slug = pv.char_slug
-join media_objects mo on mo.object_key = pv.url and mo.bucket = 'external';
+join media_objects mo on mo.object_key = pv.url and mo.bucket = 'external'
+on conflict (character_id, media_object_id) do nothing;
 
 insert into person_images (person_id, media_object_id, role, alt_text, sort_order, is_primary)
 select p.id, mo.id, 'portrait', p.full_name, 1, true
@@ -337,49 +310,20 @@ from (values
     ('ralph-ineson', 'https://upload.wikimedia.org/wikipedia/commons/8/86/Ralph_Ineson.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original'),
     ('julia-garner', 'https://upload.wikimedia.org/wikipedia/commons/0/0b/Julia_Garner_in_2020%2C_cropped.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original'),
     ('mickey-rourke', 'https://upload.wikimedia.org/wikipedia/commons/5/5e/Mickey_Rourke_in_Moscow.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('awkwafina', 'https://upload.wikimedia.org/wikipedia/commons/e/ee/Awkwafina_by_Gage_Skidmore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('alan-taylor', 'https://upload.wikimedia.org/wikipedia/commons/5/54/Alan_Taylor_2013_crop.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('angelina-jolie', 'https://upload.wikimedia.org/wikipedia/commons/1/12/Angelina_Jolie-643531_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('anna-boden', 'https://upload.wikimedia.org/wikipedia/commons/1/16/Ryan-fleck-anne-boden.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('ben-mendelsohn', 'https://upload.wikimedia.org/wikipedia/commons/3/36/Ben_Mendelsohn_by_Gage_Skidmore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('bradley-cooper', 'https://upload.wikimedia.org/wikipedia/commons/4/41/Bradley_Cooper_Is_This_Thing_On-41_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('vin-diesel', 'https://upload.wikimedia.org/wikipedia/commons/8/83/Vin_Diesel_by_Gage_Skidmore_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('destin-daniel-cretton', 'https://upload.wikimedia.org/wikipedia/commons/b/bd/Destin_Daniel_Cretton_by_Gage_Skidmore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('jake-gyllenhaal', 'https://upload.wikimedia.org/wikipedia/commons/0/0e/Jake_Gyllenhaal_2019_by_Glenn_Francis.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('jacob-batalon', 'https://upload.wikimedia.org/wikipedia/commons/5/5d/Jacob_Batalon_%2828035642754%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('jake-schreier', 'https://upload.wikimedia.org/wikipedia/commons/a/a3/Jake_Schreier_Deauville_2012.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('gemma-chan', 'https://upload.wikimedia.org/wikipedia/commons/b/bc/Gemma_Chan_at_the_2026_Berlin_International_Film_Festival-69949_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('joseph-quinn', 'https://upload.wikimedia.org/wikipedia/commons/b/bf/Joseph_Quinn_by_Gage_Skidmore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('john-debney', 'https://upload.wikimedia.org/wikipedia/commons/a/a7/John_Debney.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('john-murphy', 'https://upload.wikimedia.org/wikipedia/commons/a/a2/John_Murphy_by_Gage_Skidmore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('david-harbour', 'https://upload.wikimedia.org/wikipedia/commons/3/32/David_Harbour_2025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('danny-ramirez', 'https://upload.wikimedia.org/wikipedia/commons/e/ee/Guests_at_the_2026_Met_Gala_416_%28cropped_2%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('kit-harington', 'https://upload.wikimedia.org/wikipedia/commons/3/32/Kit_harrington_by_sachyn_mital_%28cropped_2%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('craig-armstrong', 'https://upload.wikimedia.org/wikipedia/en/2/28/Craig_Armstrong_%28Composer%29.webp?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('lashana-lynch', 'https://upload.wikimedia.org/wikipedia/commons/2/2f/Lashana_Lynch_interview_2019.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('lorne-balfe', 'https://upload.wikimedia.org/wikipedia/commons/b/ba/Lorne_Balfe.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('michael-keaton', 'https://upload.wikimedia.org/wikipedia/commons/b/b7/Michael_Keaton-63916_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('marisa-tomei', 'https://upload.wikimedia.org/wikipedia/commons/1/1b/Marisa_Tomei_Photo_Op_GalaxyCon_Raleigh_2024_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('mark-mothersbaugh', 'https://upload.wikimedia.org/wikipedia/commons/2/23/Sundance_Film_Festival_2024_-_DEVO_-_Mark_Mothersbaugh-104A2603.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('matt-shakman', 'https://upload.wikimedia.org/wikipedia/commons/e/ee/Matt_Shakman.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('nia-dacosta', 'https://upload.wikimedia.org/wikipedia/commons/d/dd/Nia_DaCosta_on_the_Green_Carpet_at_the_2025_Zurich_Film_Festival_11.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('paul-bettany', 'https://upload.wikimedia.org/wikipedia/commons/2/2b/PaulBettany-byPhilipRomano.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('ryan-fleck', 'https://upload.wikimedia.org/wikipedia/commons/1/16/Ryan-fleck-anne-boden.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('richard-madden', 'https://upload.wikimedia.org/wikipedia/commons/3/3b/Richard_Madden_%2848462874707%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('robert-redford', 'https://upload.wikimedia.org/wikipedia/commons/0/03/Tell_Them_Willie_Boy_Is_Here_%E2%80%93_Robert_Redford_photo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('salma-hayek', 'https://upload.wikimedia.org/wikipedia/commons/8/80/MKr383631_Salma_Hayek_%28Women_In_Motion%2C_Cannes_2025%29_crop.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('sadie-sink', 'https://upload.wikimedia.org/wikipedia/commons/9/94/Sadie_Sink_%2843914734441%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('sam-raimi', 'https://upload.wikimedia.org/wikipedia/commons/f/f3/Sam_Raimi_Photo_Op_GalaxyCon_Raleigh_2024_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('tony-leung', 'https://upload.wikimedia.org/wikipedia/commons/4/40/Tony_Leung_as_the_President_of_the_International_Competition_Jury_at_Opening_Ceremony_of_the_Tokyo_International_Film_Festival_2024_%2854578353950%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('wyatt-russell', 'https://upload.wikimedia.org/wikipedia/commons/b/b5/Wyatt_Russell_at_Comic_Con_Connections_26_19_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('harrison-ford', 'https://upload.wikimedia.org/wikipedia/commons/8/81/Harrison_Ford_-_Televerse_2025-03.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('chloe-zhao', 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Chlo%C3%A9_Zhao_at_the_2026_Berlin_International_Film_Festival-68507.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('shawn-levy', 'https://upload.wikimedia.org/wikipedia/commons/4/43/Shawn_Levy_by_Gage_Skidmore_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('ebon-moss-bachrach', 'https://upload.wikimedia.org/wikipedia/commons/e/e0/Ebon_Moss-Bachrach_at_the_2026_New_York_Film_Festival_%282%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'),
-    ('emily-vancamp', 'https://upload.wikimedia.org/wikipedia/commons/9/9c/Emily_VanCamp_at_Televerse_2026.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original')
+    ('son-lux', 'https://upload.wikimedia.org/wikipedia/commons/7/75/Son_Lux_in_2016.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original'),
+    ('kate-shortland', 'https://upload.wikimedia.org/wikipedia/commons/5/55/Cate_Shortland_by_Gage_Skidmore_%28cropped%29.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original'),
+    ('christophe-beck', 'https://upload.wikimedia.org/wikipedia/commons/c/c5/Master_class_with_Christophe_Beck_%28by_Canadian_File_Centre%29.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original'),
+    ('laura-karpman', 'https://upload.wikimedia.org/wikipedia/commons/2/2b/Laura_Karpman_at_the_2026_Sundance_Film_Festival_for_Give_Me_The_Ball%21_%28cropped%29.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original'),
+    ('patrick-doyle', 'https://upload.wikimedia.org/wikipedia/commons/c/cc/Patrick_Doyle%2C_Qatar_Masterclass.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original'),
+    ('pinar-toprak', 'https://upload.wikimedia.org/wikipedia/commons/0/05/Pinar_Toprak_at_TAFFF_2026.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original'),
+    ('tyler-bates', 'https://upload.wikimedia.org/wikipedia/commons/5/52/Tyler_Bates_SDCC_2014.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=original'),
+    ('karen-gillan', 'https://upload.wikimedia.org/wikipedia/commons/5/5b/Bourj_Hammoud01.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled'),
+    ('joel-p-west', 'https://upload.wikimedia.org/wikipedia/commons/7/7c/Coen_Brothers_at_the_Castro_Theater%2C_30_April_2016_01.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled'),
+    ('karen-gillan', 'https://upload.wikimedia.org/wikipedia/commons/5/5b/Bourj_Hammoud01.jpg?utm_source=ru.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled')
 ) as pv(person_slug, url)
 join people p on p.slug = pv.person_slug
-join media_objects mo on mo.object_key = pv.url and mo.bucket = 'external';
+join media_objects mo on mo.object_key = pv.url and mo.bucket = 'external'
+on conflict (person_id, media_object_id) do nothing;
 
 -- ---------- 7. КАСТ: заполняем «пустые» роли ----------
 update movie_cast set character_id = (select id from characters where slug = 'obadiah-stane')
@@ -494,4 +438,5 @@ from (values
 ) as mc(movie_slug, person_slug, char_slug, billing)
 join movies m  on m.slug = mc.movie_slug
 join people p  on p.slug = mc.person_slug
-left join characters c on c.slug = mc.char_slug;
+left join characters c on c.slug = mc.char_slug
+on conflict (movie_id, person_id, character_id) do nothing;

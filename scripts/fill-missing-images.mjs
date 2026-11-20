@@ -306,13 +306,19 @@ async function fandomImages(titles) {
   return out
 }
 
-function pickImage(candidates, ...maps) {
+function pickImage(candidates, ruName, ...maps) {
   for (const t of candidates) {
     const key = norm(t)
     for (const m of maps) {
       const img = m.get(key)
       if (img) return img
     }
+  }
+  // русское имя ищем в русской Википедии (последняя карта — RU)
+  if (ruName) {
+    const ru = maps[maps.length - 1]
+    const img = ru.get(norm(ruName))
+    if (img) return img
   }
   return null
 }
@@ -344,13 +350,13 @@ async function main() {
   console.log(`без картинок сейчас: персонажей ${oldCharsMissing.length}, людей ${oldPeopleMissing.length}`)
 
   // ---------- кандидаты ----------
-  const wants = [] // [kind, slug, candidates[]]
-  for (const [slug, , , , , , , titles] of NEW_CHARACTERS) {
+  const wants = [] // [kind, slug, candidates[], ruName]
+  for (const [slug, ruName, , , , , , titles] of NEW_CHARACTERS) {
     const fandom = titles[0]
-    wants.push(['character', slug, [fandom, ...titles], null])
+    wants.push(['character', slug, [fandom, ...titles], ruName])
   }
-  for (const [slug, ru] of NEW_PEOPLE) {
-    wants.push(['person', slug, [EN_PEOPLE_NAMES[slug] || ru], ru])
+  for (const [slug, ruName] of NEW_PEOPLE) {
+    wants.push(['person', slug, [EN_PEOPLE_NAMES[slug] || ruName], ruName])
   }
   for (const c of oldCharsMissing) {
     const en = EN_CHAR_NAMES[c.slug] || c.name
@@ -374,11 +380,58 @@ async function main() {
     [...new Set(wants.filter(w => w[3]).map(w => w[3]))])
   console.log(`RU Wikipedia: ${ruMap.size} картинок`)
 
+  // дожимаем одиночными summary-запросами тех, кто не нашёлся в батчах
+  async function summaryFallback(candidates, ruName) {
+    for (const t of candidates) {
+      const img = await wikiSummaryImage(t)
+      if (img) return img
+    }
+    if (ruName) {
+      try {
+        const s = await fetch('https://ru.wikipedia.org/w/api.php?action=query&format=json&list=search'
+          + '&srsearch=' + encodeURIComponent(ruName) + '&srlimit=1&srnamespace=0', { headers: UA })
+        const title = (await s.json())?.query?.search?.[0]?.title
+        if (title) {
+          const u = 'https://ru.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title)
+          const r = await fetch(u, { headers: UA })
+          if (r.ok) {
+            const j = await r.json()
+            return j.originalimage?.source || j.thumbnail?.source || null
+          }
+        }
+      } catch { /* нет — значит нет */ }
+    }
+    return null
+  }
+  async function wikiSummaryImage(title) {
+    const url = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title)
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const r = await fetch(url, { headers: UA })
+        if (r.status === 429 || r.status >= 500) { await sleep(2000 * attempt); continue }
+        if (!r.ok) return null
+        const j = await r.json()
+        return j.originalimage?.source || j.thumbnail?.source || null
+      } catch { await sleep(600 * attempt) }
+    }
+    return null
+  }
+
   const imageRows = []
-  for (const [kind, slug, candidates] of wants) {
-    const img = pickImage(candidates, fandomMap, enMap, ruMap)
+  const pending = []
+  for (const [kind, slug, candidates, ruName] of wants) {
+    const img = pickImage(candidates, ruName, fandomMap, enMap, ruMap)
     if (img) imageRows.push([kind, slug, img])
-    else console.log(`  [-] ${slug} — не найдено, оставляем «нет фото»`)
+    else pending.push([kind, slug, candidates, ruName])
+  }
+  console.log(`из батчей: ${imageRows.length}, дожимаю одиночными запросами: ${pending.length}…`)
+  for (const [kind, slug, candidates, ruName] of pending) {
+    const img = await summaryFallback(candidates, ruName)
+    if (img) {
+      imageRows.push([kind, slug, img])
+      console.log(`  [+] ${slug} (fallback)`)
+    } else console.log(`  [-] ${slug} — не найдено, оставляем «нет фото»`)
+    await sleep(150)
   }
   console.log(`картинок подобрано: ${imageRows.length}`)
 

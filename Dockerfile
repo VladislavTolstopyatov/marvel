@@ -7,7 +7,7 @@ COPY pom.xml .
 RUN mvn -q -DskipTests dependency:go-offline
 
 COPY src ./src
-RUN mvn -q -DskipTests package
+RUN mvn -q -DskipTests package -Dmaven.repo.local=/root/.m2/repository
 
 # ---------- Рантайм ----------
 FROM eclipse-temurin:17-jre

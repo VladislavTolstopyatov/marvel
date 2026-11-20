@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -69,6 +70,21 @@ public class MediaObjectHandler {
                 .contentLength(loaded.meta().getSizeBytes())
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
                 .body(new InputStreamResource(loaded.content()));
+    }
+
+    @Operation(summary = "Локализовать внешнее изображение",
+            description = "Скачивает файл по внешнему URL и сохраняет в MinIO. ID не меняется — все ссылки целы")
+    @PostMapping("/{id}/localize")
+    public MediaObjectResponse localize(@PathVariable Long id) {
+        return media.localize(id);
+    }
+
+    @Operation(summary = "Загрузить файл в MinIO",
+            description = "multipart/form-data с полем file; возвращает метаданные")
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public MediaObjectResponse upload(@RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
+        return media.upload(file);
     }
 
     @Operation(summary = "Зарегистрировать файл вручную")

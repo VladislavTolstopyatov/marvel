@@ -69,7 +69,7 @@ function movieLink(movieId) {
             <span v-if="person.deathDate" class="badge red">Ушёл из жизни: {{ person.deathDate }}</span>
             <span v-if="person.birthPlace" class="badge">{{ person.birthPlace }}</span>
           </div>
-          <p v-if="person.biography" style="max-width: 640px">{{ person.biography }}</p>
+          <p v-if="person.biography" style="max-width: 640px; white-space: pre-line; font-size: 15px; line-height: 1.7">{{ person.biography }}</p>
         </div>
       </div>
 
