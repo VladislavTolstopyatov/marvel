@@ -37,3 +37,4 @@ node_modules/
 frontend/dist/
 *.local
 npm-debug.log*
+scripts/.photo-cache.json
