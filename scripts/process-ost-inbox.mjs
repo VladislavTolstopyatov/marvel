@@ -9,7 +9,9 @@ import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const inbox = path.join(root, 'ost-inbox')
-const outFile = path.join(root, 'src/main/resources/db/migration/V26__local_soundtracks.sql')
+// аргументы: [фильтр папки] [имя файла миграции] — по умолчанию все папки, V26
+const onlySlug = process.argv[2] || null
+const outFile = path.join(root, 'src/main/resources/db/migration', process.argv[3] || 'V26__local_soundtracks.sql')
 
 const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 
@@ -65,7 +67,9 @@ function q(s) {
 
 // ---------- сборка ----------
 async function main() {
-  const folders = fs.readdirSync(inbox).filter(d => fs.statSync(path.join(inbox, d)).isDirectory())
+  const folders = fs.readdirSync(inbox)
+    .filter(d => fs.statSync(path.join(inbox, d)).isDirectory())
+    .filter(d => !onlySlug || d === onlySlug)
   console.log(`папок с саундтреками: ${folders.length}`)
 
   const albums = [] // { slug, tracks: [{num, title, artist, seconds, size, key}] }
@@ -106,7 +110,7 @@ async function main() {
   // ---------- генерация SQL ----------
   const lines = []
   lines.push(`-- ============================================================================`)
-  lines.push(`-- V26: саундтреки из ost-inbox (файлы предоставлены пользователем).`)
+  lines.push(`-- ${path.basename(outFile)}: саундтреки из ost-inbox (файлы предоставлены пользователем).`)
   lines.push(`-- Аудио лежит в MinIO: marvel-photos/audio/<фильм>/<файл>.mp3;`)
   lines.push(`-- файлы заливаются контейнером minio-init (./ost-inbox:/seed-audio).`)
   lines.push(`-- Заменяют прежние треки перечисленных фильмов; the-marvels и прочие`)
