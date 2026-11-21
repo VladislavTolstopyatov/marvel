@@ -131,7 +131,7 @@ async function main() {
     lines.push(`insert into tracks (soundtrack_id, title, track_number, duration_seconds, artist_name, audio_media_id)`)
     lines.push(`select s.id, t.title, t.num, t.secs, t.artist, mo.id`)
     lines.push(`from (values`)
-    lines.push(a.tracks.map(t => `    (${q(t.title)}, ${t.num}, ${t.seconds ?? 'null'}, ${q(t.artist)}, ${q(t.key)})`).join(',\n'))
+    lines.push(a.tracks.map(t => `    (${q(t.title)}, ${t.num}, ${t.seconds ?? 'null'}, ${t.artist ? q(t.artist) : 'null'}, ${q(t.key)})`).join(',\n'))
     lines.push(`) as t(title, num, secs, artist, key)`)
     lines.push(`join movies m on m.slug = ${q(a.slug)}`)
     lines.push(`join soundtracks s on s.movie_id = m.id`)

@@ -20,12 +20,12 @@ delete from tracks where soundtrack_id = (select s.id from soundtracks s join mo
 insert into tracks (soundtrack_id, title, track_number, duration_seconds, artist_name, audio_media_id)
 select s.id, t.title, t.num, t.secs, t.artist, mo.id
 from (values
-    ('Evacuation', 1, 451, 'null', 'audio/the-marvels/11. Evacuation.mp3'),
-    ('Connected', 2, 129, 'null', 'audio/the-marvels/12. Connected.mp3'),
-    ('Hala', 3, 126, 'null', 'audio/the-marvels/13. Hala.mp3'),
-    ('Arrival on Aladna', 4, 90, 'null', 'audio/the-marvels/14. Arrival on Aladna.mp3'),
-    ('Voices of Aladna', 5, 397, 'null', 'audio/the-marvels/15. Voices of Aladna.mp3'),
-    ('War Preparations', 6, 73, 'null', 'audio/the-marvels/16. War Preparations.mp3')
+    ('Evacuation', 1, 451, null, 'audio/the-marvels/11. Evacuation.mp3'),
+    ('Connected', 2, 129, null, 'audio/the-marvels/12. Connected.mp3'),
+    ('Hala', 3, 126, null, 'audio/the-marvels/13. Hala.mp3'),
+    ('Arrival on Aladna', 4, 90, null, 'audio/the-marvels/14. Arrival on Aladna.mp3'),
+    ('Voices of Aladna', 5, 397, null, 'audio/the-marvels/15. Voices of Aladna.mp3'),
+    ('War Preparations', 6, 73, null, 'audio/the-marvels/16. War Preparations.mp3')
 ) as t(title, num, secs, artist, key)
 join movies m on m.slug = 'the-marvels'
 join soundtracks s on s.movie_id = m.id

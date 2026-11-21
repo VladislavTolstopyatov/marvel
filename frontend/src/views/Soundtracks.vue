@@ -81,8 +81,8 @@ onMounted(async () => {
         <div class="mt">
           <div v-for="track in g.tracks" :key="track.id" class="track-row">
             <span class="no">{{ track.trackNumber }}</span>
-            <div style="min-width: 150px">
-              <div>{{ track.title }}</div>
+            <div class="track-title-cell">
+              <div class="track-title">{{ track.title }}</div>
               <div class="muted" style="font-size: 12px">
                 {{ track.artistName || '' }} {{ formatDuration(track.durationSeconds) }}
               </div>

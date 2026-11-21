@@ -146,13 +146,13 @@ watch(() => route.params.slug, load, { immediate: true })
           </div>
           <div class="mt">
             <div v-for="track in group.tracks" :key="track.id" class="track-row">
-              <span class="no">{{ track.trackNumber }}</span>
-              <div style="min-width: 180px">
-                <div>{{ track.title }}</div>
-                <div class="muted" style="font-size: 12px">
-                  {{ track.artistName || '' }} {{ formatDuration(track.durationSeconds) }}
-                </div>
+            <span class="no">{{ track.trackNumber }}</span>
+            <div class="track-title-cell">
+              <div class="track-title">{{ track.title }}</div>
+              <div class="muted" style="font-size: 12px">
+                {{ track.artistName || '' }} {{ formatDuration(track.durationSeconds) }}
               </div>
+            </div>
               <audio v-if="track.audioMediaId" controls :src="mediaApi.contentUrl(track.audioMediaId)" preload="none" />
             </div>
           </div>
