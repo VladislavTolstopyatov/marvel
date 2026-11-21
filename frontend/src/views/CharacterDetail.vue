@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   charactersApi, characterImagesApi, aliasesApi, characterRelationsApi, castApi, mediaApi
@@ -19,9 +19,11 @@ const appearances = ref([])
 const loading = ref(true)
 const error = ref('')
 
-onMounted(async () => {
+// переиспользуемый компонент: при смене slug перезагружаем данные
+const load = async () => {
   loading.value = true
   error.value = ''
+  window.scrollTo(0, 0)
   try {
     await Promise.all([catalog.ensureMovies(), catalog.ensureCharacters()])
     const slug = route.params.slug
@@ -48,7 +50,9 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+
+watch(() => route.params.slug, load, { immediate: true })
 </script>
 
 <template>

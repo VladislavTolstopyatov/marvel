@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { peopleApi, personImagesApi, castApi, crewApi, mediaApi } from '../api'
 import { useCatalogStore } from '../stores/catalog'
@@ -14,9 +14,11 @@ const jobs = ref([])    // крю: фильм -> должность
 const loading = ref(true)
 const error = ref('')
 
-onMounted(async () => {
+// переиспользуемый компонент: при смене slug перезагружаем данные
+const load = async () => {
   loading.value = true
   error.value = ''
+  window.scrollTo(0, 0)
   try {
     await Promise.all([catalog.ensureMovies(), catalog.ensurePeople(), catalog.ensureCharacters(), catalog.ensureCrewRoles()])
     const slug = route.params.slug
@@ -41,7 +43,9 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+
+watch(() => route.params.slug, load, { immediate: true })
 
 function movieLink(movieId) {
   const m = catalog.movies.find(x => x.id === movieId)

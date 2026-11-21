@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   moviesApi, movieImagesApi, factsApi, castApi, crewApi, soundtracksApi, tracksApi, mediaApi
@@ -33,9 +33,11 @@ function formatDuration(seconds) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
-onMounted(async () => {
+// переиспользуемый компонент: при смене slug перезагружаем данные
+const load = async () => {
   loading.value = true
   error.value = ''
+  window.scrollTo(0, 0)
   try {
     await Promise.all([
       catalog.ensurePeople(),
@@ -76,7 +78,9 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+
+watch(() => route.params.slug, load, { immediate: true })
 </script>
 
 <template>
