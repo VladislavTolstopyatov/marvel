@@ -56,6 +56,12 @@ export const useCatalogStore = defineStore('catalog', {
     characterName(id) {
       return this.characters.find(c => c.id === id)?.name || `Персонаж #${id}`
     },
+    personSlug(id) {
+      return this.people.find(p => p.id === id)?.slug || null
+    },
+    characterSlug(id) {
+      return this.characters.find(c => c.id === id)?.slug || null
+    },
     phaseName(id) {
       return this.phases.find(p => p.id === id)?.name || null
     },

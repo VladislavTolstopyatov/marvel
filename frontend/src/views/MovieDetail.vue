@@ -159,14 +159,27 @@ onMounted(async () => {
         <div v-if="cast.length" class="section-card">
           <h2>В главных ролях</h2>
           <div v-for="c in cast" :key="c.id" class="row between" style="padding: 6px 0; border-bottom: 1px dashed var(--border)">
-            <span>{{ catalog.personName(c.personId) }}</span>
-            <span class="muted">{{ c.characterId ? catalog.characterName(c.characterId) : '—' }}</span>
+            <router-link
+              v-if="catalog.personSlug(c.personId)"
+              :to="`/people/${catalog.personSlug(c.personId)}`"
+            >{{ catalog.personName(c.personId) }}</router-link>
+            <span v-else>{{ catalog.personName(c.personId) }}</span>
+            <router-link
+              v-if="c.characterId && catalog.characterSlug(c.characterId)"
+              :to="`/characters/${catalog.characterSlug(c.characterId)}`"
+              class="muted"
+            >{{ catalog.characterName(c.characterId) }}</router-link>
+            <span v-else class="muted">{{ c.characterId ? catalog.characterName(c.characterId) : '—' }}</span>
           </div>
         </div>
         <div v-if="crew.length" class="section-card">
           <h2>Съёмочная группа</h2>
           <div v-for="c in crew" :key="c.id" class="row between" style="padding: 6px 0; border-bottom: 1px dashed var(--border)">
-            <span>{{ catalog.personName(c.personId) }}</span>
+            <router-link
+              v-if="catalog.personSlug(c.personId)"
+              :to="`/people/${catalog.personSlug(c.personId)}`"
+            >{{ catalog.personName(c.personId) }}</router-link>
+            <span v-else>{{ catalog.personName(c.personId) }}</span>
             <span class="muted">{{ catalog.crewRoleTitle(c.crewRoleId) }}</span>
           </div>
         </div>

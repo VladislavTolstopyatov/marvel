@@ -79,7 +79,12 @@ function movieLink(movieId) {
           <router-link :to="movieLink(r.movieId)" style="color: var(--accent)">
             {{ catalog.movieTitle(r.movieId) }}
           </router-link>
-          <span class="muted">{{ r.characterId ? catalog.characterName(r.characterId) : '—' }}</span>
+          <router-link
+            v-if="r.characterId && catalog.characterSlug(r.characterId)"
+            :to="`/characters/${catalog.characterSlug(r.characterId)}`"
+            class="muted"
+          >{{ catalog.characterName(r.characterId) }}</router-link>
+          <span v-else class="muted">{{ r.characterId ? catalog.characterName(r.characterId) : '—' }}</span>
         </div>
       </div>
 
