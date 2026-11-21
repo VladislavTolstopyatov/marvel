@@ -56,10 +56,24 @@ const nodes = computed(() => {
   const list = uniqueNodes.value
   return list.map((node, index) => {
     const angle = (Math.PI * 2 * index) / Math.max(list.length, 1) - Math.PI / 2
+    const x = CX.value + R.value * Math.cos(angle)
+    const y = CY.value + R.value * Math.sin(angle)
+    // контрольная точка дуги: смещение перпендикулярно линии, чередуя сторону
+    const mx = (CX.value + x) / 2
+    const my = (CY.value + y) / 2
+    const dx = x - CX.value
+    const dy = y - CY.value
+    const len = Math.hypot(dx, dy) || 1
+    const bend = (index % 2 === 0 ? 1 : -1) * R.value * 0.16
+    const cxp = mx + (-dy / len) * bend
+    const cyp = my + (dx / len) * bend
+    // точка подписи на дуге: чередуем глубину, чтобы соседние подписи не слипались
+    const t = index % 2 === 0 ? 0.70 : 0.60
+    const lx = (1 - t) * (1 - t) * CX.value + 2 * (1 - t) * t * cxp + t * t * x
+    const ly = (1 - t) * (1 - t) * CY.value + 2 * (1 - t) * t * cyp + t * t * y
     return {
       ...node,
-      x: CX.value + R.value * Math.cos(angle),
-      y: CY.value + R.value * Math.sin(angle),
+      x, y, cxp, cyp, lx, ly,
       lines: nameLines(props.nameOf(node.id)),
       slug: props.slugOf ? props.slugOf(node.id) : null
     }
@@ -105,11 +119,12 @@ function go(id) {
       :viewBox="`0 0 ${SIZE} ${SIZE}`"
       style="width: 100%; max-width: 720px; display: block; margin: 0 auto"
     >
-      <!-- линии -->
-      <line
+      <!-- дуги связей -->
+      <path
         v-for="node in nodes"
         :key="`line-${node.id}`"
-        :x1="CX" :y1="CY" :x2="node.x" :y2="node.y"
+        :d="`M ${CX} ${CY} Q ${node.cxp} ${node.cyp} ${node.x} ${node.y}`"
+        fill="none"
         :stroke="styleOf(node.relation).color"
         stroke-width="2"
         opacity="0.75"
@@ -123,6 +138,7 @@ function go(id) {
       <g
         v-for="node in nodes"
         :key="`node-${node.id}`"
+        class="node-g"
         :style="{ cursor: node.slug ? 'pointer' : 'default' }"
         @click="go(node.id)"
       >
@@ -137,6 +153,28 @@ function go(id) {
           font-size="11"
         >
           {{ line }}
+        </text>
+      </g>
+      <!-- подписи типа связи на дугах (с тёмной подложкой) -->
+      <g v-for="node in nodes" :key="`label-${node.id}`" style="pointer-events: none">
+        <rect
+          :x="node.lx - (styleOf(node.relation).label.length * 3.3 + 8)"
+          :y="node.ly - 9"
+          :width="styleOf(node.relation).label.length * 6.6 + 16"
+          height="17"
+          rx="5"
+          fill="#111111"
+          opacity="0.88"
+        />
+        <text
+          :x="node.lx"
+          :y="node.ly + 3"
+          text-anchor="middle"
+          :fill="styleOf(node.relation).color"
+          font-size="10.5"
+          opacity="0.95"
+        >
+          {{ styleOf(node.relation).label }}
         </text>
       </g>
     </svg>
@@ -166,3 +204,16 @@ function go(id) {
     </div>
   </div>
 </template>
+
+<style scoped>
+.node-g circle {
+  transition: filter 0.15s ease, stroke-width 0.15s ease;
+}
+.node-g:hover circle {
+  filter: brightness(1.4);
+  stroke-width: 3px;
+}
+.node-g:hover text {
+  fill: #ffffff;
+}
+</style>
