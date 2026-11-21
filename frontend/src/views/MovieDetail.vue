@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   moviesApi, movieImagesApi, factsApi, castApi, crewApi, soundtracksApi, tracksApi, mediaApi
@@ -26,18 +26,6 @@ const STATUS_LABELS = {
   IN_PRODUCTION: 'в производстве',
   POST_PRODUCTION: 'пост-продакшн'
 }
-
-function youtubeEmbed(url) {
-  if (!url) return null
-  const patterns = [/[?&]v=([\w-]{11})/, /youtu\.be\/([\w-]{11})/, /embed\/([\w-]{11})/]
-  for (const p of patterns) {
-    const match = url.match(p)
-    if (match) return `https://www.youtube.com/embed/${match[1]}`
-  }
-  return null
-}
-
-const trailerEmbed = computed(() => youtubeEmbed(movie.value?.trailerUrl))
 
 function formatDuration(seconds) {
   if (seconds == null) return ''
@@ -121,17 +109,6 @@ onMounted(async () => {
           <div class="row mt" v-if="movie.trailerUrl">
             <a :href="movie.trailerUrl" target="_blank" class="btn primary">▶ Трейлер</a>
           </div>
-        </div>
-      </div>
-
-      <div v-if="trailerEmbed" class="mb">
-        <div style="position: relative; padding-top: 56.25%; border-radius: 12px; overflow: hidden">
-          <iframe
-            :src="trailerEmbed"
-            style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0"
-            allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
-            allowfullscreen
-          />
         </div>
       </div>
 
