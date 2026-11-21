@@ -201,7 +201,7 @@ insert into tracks (soundtrack_id, title, track_number, duration_seconds, artist
 select s.id, t.title, t.num, t.secs, t.artist, mo.id
 from (values
     ('Driving With The Top Down', 1, 192, 'Ramin Djawadi', 'audio/iron-man/Ramin Djawadi - Driving With The Top Down (OST Iron man Железный человек 2008).mp3'),
-    'Fireman', 2, 132, 'Ramin Djawadi', 'audio/iron-man/Ramin Djawadi - Fireman (OST _Ironman_ (2008)).mp3'),
+    ('Fireman', 2, 132, 'Ramin Djawadi', 'audio/iron-man/Ramin Djawadi - Fireman (OST _Ironman_ (2008)).mp3'),
     ('Iron Man', 3, 212, 'Ramin Djawadi', 'audio/iron-man/Ramin Djawadi - Iron Man.mp3'),
     ('Mark I', 4, 236, 'Ramin Djawadi', 'audio/iron-man/Ramin Djawadi - Mark I (OST Iron Man 1).mp3'),
     ('Mark II - Iron Man OST', 5, 169, 'Ramin Djawadi', 'audio/iron-man/Ramin Djawadi - Mark II - Iron Man OST.mp3')

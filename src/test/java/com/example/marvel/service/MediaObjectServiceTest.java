@@ -5,7 +5,9 @@ import com.example.marvel.entity.MediaObject;
 import com.example.marvel.exception.ConflictException;
 import com.example.marvel.exception.NotFoundException;
 import com.example.marvel.mapper.MediaObjectMapper;
+import com.example.marvel.config.MinioProperties;
 import com.example.marvel.repository.MediaObjectRepository;
+import io.minio.MinioClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,11 +30,17 @@ class MediaObjectServiceTest {
     @Mock
     private MediaStorageService storage;
 
+    @Mock
+    private MinioProperties minioProps;
+
+    @Mock
+    private MinioClient minioClient;
+
     private MediaObjectService service;
 
     @BeforeEach
     void setUp() {
-        service = new MediaObjectService(mediaObjects, new MediaObjectMapper(), storage);
+        service = new MediaObjectService(mediaObjects, new MediaObjectMapper(), storage, minioProps, minioClient);
     }
 
     @Test
