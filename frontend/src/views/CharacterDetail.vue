@@ -90,6 +90,7 @@ onMounted(async () => {
           :center-name="character.name"
           :edges="edges"
           :name-of="(id) => catalog.characterName(id)"
+          :slug-of="(id) => catalog.characterSlug(id)"
         />
       </div>
 
