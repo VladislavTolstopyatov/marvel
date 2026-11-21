@@ -153,7 +153,7 @@ watch(() => route.params.slug, load, { immediate: true })
                 {{ track.artistName || '' }} {{ formatDuration(track.durationSeconds) }}
               </div>
             </div>
-              <audio v-if="track.audioMediaId" controls :src="mediaApi.contentUrl(track.audioMediaId)" preload="none" />
+              <audio v-if="track.audioMediaId" controls :src="mediaApi.contentUrl(track.audioMediaId)" preload="metadata" />
             </div>
           </div>
         </div>

@@ -88,6 +88,23 @@ public class MediaStorageService {
         }
     }
 
+    /** Открывает поток части объекта (HTTP Range) — нужна перемотке аудио в плеере. */
+    public GetObjectResponse openRange(MediaObject media, long start, long length) {
+        try {
+            return minio.getObject(GetObjectArgs.builder()
+                    .bucket(media.getBucket())
+                    .object(media.getObjectKey())
+                    .offset(start)
+                    .length(length)
+                    .build());
+        } catch (ErrorResponseException notFound) {
+            throw new com.example.marvel.exception.NotFoundException(
+                    "File not found in storage: " + media.getBucket() + "/" + media.getObjectKey());
+        } catch (Exception exception) {
+            throw new IllegalStateException("Failed to read file range from MinIO: " + exception.getMessage(), exception);
+        }
+    }
+
     /** Удаляет объект из MinIO. Отсутствие объекта не считается ошибкой. */
     public void delete(MediaObject media) {
         try {

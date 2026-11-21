@@ -87,7 +87,7 @@ onMounted(async () => {
                 {{ track.artistName || '' }} {{ formatDuration(track.durationSeconds) }}
               </div>
             </div>
-            <audio v-if="track.audioMediaId" controls :src="mediaApi.contentUrl(track.audioMediaId)" preload="none" />
+            <audio v-if="track.audioMediaId" controls :src="mediaApi.contentUrl(track.audioMediaId)" preload="metadata" />
           </div>
           <div v-if="!g.tracks.length" class="muted" style="font-size: 13px; padding: 8px 0">
             Треклист пока не заполнен

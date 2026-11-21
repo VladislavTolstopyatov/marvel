@@ -61,6 +61,13 @@ public class MediaObjectService {
         return new LoadedFile(media, stream);
     }
 
+    /** Часть файла для HTTP Range (перемотка аудио в плеере). */
+    public LoadedFile loadRange(Long id, long start, long length) {
+        MediaObject media = require(id);
+        InputStream stream = "external".equals(media.getBucket()) ? null : storage.openRange(media, start, length);
+        return new LoadedFile(media, stream);
+    }
+
     public record LoadedFile(MediaObject meta, InputStream content) {}
 
     @Transactional

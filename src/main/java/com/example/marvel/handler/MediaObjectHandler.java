@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -57,7 +58,8 @@ public class MediaObjectHandler {
 
     @Operation(summary = "Содержимое файла", description = "Байты из MinIO: картинки для <img>, аудио для плеера. Для внешних записей (bucket=external) — 302 на исходный URL")
     @GetMapping("/{id}/content")
-    public ResponseEntity<?> content(@PathVariable Long id) {
+    public ResponseEntity<?> content(@PathVariable Long id,
+            @RequestHeader(value = HttpHeaders.RANGE, required = false) String range) {
         MediaObjectService.LoadedFile loaded = media.load(id);
         // внешняя запись: в object_key лежит полный URL — браузер сам перейдёт на источник
         if ("external".equals(loaded.meta().getBucket())) {
@@ -65,11 +67,59 @@ public class MediaObjectHandler {
                     .location(java.net.URI.create(loaded.meta().getObjectKey()))
                     .build();
         }
+        // HTTP Range: перемотка аудио/видео в плеере (206 Partial Content)
+        long size = loaded.meta().getSizeBytes() != null ? loaded.meta().getSizeBytes() : 0;
+        long[] rangeBounds = range != null && size > 0 ? parseRange(range, size) : null;
+        if (rangeBounds != null) {
+            long start = rangeBounds[0];
+            long end = rangeBounds[1];
+            MediaObjectService.LoadedFile part = media.loadRange(id, start, end - start + 1);
+            return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT)
+                    .contentType(MediaType.parseMediaType(loaded.meta().getMimeType()))
+                    .contentLength(end - start + 1)
+                    .header(HttpHeaders.CONTENT_RANGE, "bytes " + start + "-" + end + "/" + size)
+                    .header(HttpHeaders.ACCEPT_RANGES, "bytes")
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
+                    .body(new InputStreamResource(part.content()));
+        }
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(loaded.meta().getMimeType()))
-                .contentLength(loaded.meta().getSizeBytes())
+                .contentLength(size)
+                .header(HttpHeaders.ACCEPT_RANGES, "bytes")
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
                 .body(new InputStreamResource(loaded.content()));
+    }
+
+    /**
+     * Разбирает заголовок Range (поддержка "bytes=start-end", "bytes=start-",
+     * "bytes=-suffix"; несколько диапазонов не нужно — браузеры так аудио не запрашивают).
+     * Возвращает {start, end} включительно или null, если заголовок некорректный.
+     */
+    private long[] parseRange(String range, long size) {
+        try {
+            String spec = range.trim().toLowerCase();
+            if (!spec.startsWith("bytes=")) return null;
+            String part = spec.substring("bytes=".length()).split(",")[0].trim();
+            int dash = part.indexOf('-');
+            if (dash < 0) return null;
+            long start;
+            long end;
+            if (dash == 0) {                       // bytes=-suffix: последние N байт
+                long suffix = Long.parseLong(part.substring(1));
+                if (suffix <= 0) return null;
+                start = Math.max(0, size - suffix);
+                end = size - 1;
+            } else {
+                start = Long.parseLong(part.substring(0, dash));
+                String endPart = part.substring(dash + 1);
+                end = endPart.isEmpty() ? size - 1 : Long.parseLong(endPart);
+                if (end >= size) end = size - 1;
+            }
+            if (start < 0 || start > end || start >= size) return null;
+            return new long[]{start, end};
+        } catch (NumberFormatException brokenHeader) {
+            return null;
+        }
     }
 
     @Operation(summary = "Локализовать внешнее изображение",
