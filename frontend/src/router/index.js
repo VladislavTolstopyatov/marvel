@@ -11,6 +11,7 @@ const routes = [
   { path: '/people/:slug', name: 'people-detail', component: () => import('../views/PersonDetail.vue') },
   { path: '/soundtracks', name: 'soundtracks', component: () => import('../views/Soundtracks.vue') },
   { path: '/facts', name: 'facts', component: () => import('../views/Facts.vue') },
+  { path: '/comic', name: 'comic', component: () => import('../views/ComicView.vue') },
   { path: '/login', name: 'login', component: () => import('../views/Login.vue'), meta: { guestOnly: true } },
   { path: '/register', name: 'register', component: () => import('../views/Register.vue'), meta: { guestOnly: true } },
   {

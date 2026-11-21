@@ -14,6 +14,7 @@ const auth = useAuthStore()
         <router-link to="/people">Актёры</router-link>
         <router-link to="/soundtracks">Саундтреки</router-link>
         <router-link to="/facts">Факты</router-link>
+        <router-link to="/comic">Мой комикс</router-link>
         <router-link v-if="auth.isAdmin" to="/admin">Админка</router-link>
       </nav>
       <div class="header-actions">
